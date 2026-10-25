@@ -1,4 +1,4 @@
-# 🔍 RootLens: An Evidence-Grounded AI Platform for Root Cause Analysis in Microservices
+# RootLens: An Evidence-Grounded AI Platform for Root Cause Analysis in Microservices
 
 > **Graduation Project 2026–2027** | Faculty of Computer and Information Sciences, Ain Shams University (FCIS ASU)  
 > **Department:** Information Systems  
@@ -6,7 +6,7 @@
 
 ---
 
-## 📌 Executive Summary
+## Executive Summary
 
 Modern microservice architectures introduce severe operational complexity. When a failure occurs, cascading alerts across dozens of services lead to **alert fatigue** and prolonged **Mean Time to Resolution (MTTR)**.
 
@@ -14,7 +14,7 @@ Modern microservice architectures introduce severe operational complexity. When 
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 - **Multi-Source Telemetry Analysis:** Ingests and standardizes time-series metrics (`Parquet`/`JSON`), system logs, and microservice call topologies (`YAML`/`JSON`).
 - **Graph-Aware Anomaly Ranking:** Uses **NetworkX** directed graphs and **Personalized PageRank** over robust $Z$-score metric anomalies and log template error signals to identify top candidate services.
@@ -25,7 +25,7 @@ Modern microservice architectures introduce severe operational complexity. When 
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## Tech Stack & Architecture
 
 - **Frontend:** React, Vite, TypeScript, Tailwind CSS, Recharts / ECharts, Cytoscape.js / React Flow.
 - **Backend:** Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, JWT Authentication.
@@ -35,7 +35,7 @@ Modern microservice architectures introduce severe operational complexity. When 
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
 
 ```text
 rootlens/
