@@ -1,0 +1,97 @@
+# ==========================================
+# Environment & Secrets Configuration
+# ==========================================
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.cert
+
+# ==========================================
+# Large Datasets & Local Telemetry Files
+# ==========================================
+data/
+data/*
+!data/.gitkeep
+*.parquet
+*.csv
+*.json
+*.jsonl
+*.zip
+*.tar.gz
+
+# Ignore Hugging Face cache
+.cache/
+huggingface/
+
+# ==========================================
+# Python & Backend Exclusions
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+env.bak/
+venv.bak/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.nox/
+.hypothesis/
+
+# Alembic & Database Local files
+*.sqlite
+*.db
+
+# ==========================================
+# Node.js & Frontend Exclusions
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Frontend Build Outputs
+frontend/dist/
+frontend/build/
+.next/
+.out/
+
+# Vite / React Cache
+.vite/
+.eslintcache
+
+# ==========================================
+# IDEs, Editors & System Files
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# VS Code & JetBrains IDE settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# Docker & CI/CD Temporary Artifacts
+# ==========================================
+.docker/
+docker-compose.override.yml
