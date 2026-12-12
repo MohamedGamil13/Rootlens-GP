@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RootLens - Compact 8-Week Deep Action Plan</title>
+    <style>
+      :root {
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --text: #0f172a;
+        --text-muted: #64748b;
+        --border: #cbd5e1;
+        --accent: #eff6ff;
+        --detail-bg: #f1f5f9;
+        --skill-bg: #fef3c7;
+        --skill-text: #92400e;
+        --skill-border: #fcd34d;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.4;
+        padding: 1.5rem 1rem;
+      }
+
+      .container {
+        max-width: 950px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 1.5rem;
+      }
+
+      header h1 {
+        font-size: 1.75rem;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+      }
+
+      header p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .controls {
+        background: var(--card-bg);
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        border: 1px solid var(--border);
+        margin-bottom: 1.25rem;
+      }
+
+      .control-group {
+        margin-bottom: 0.75rem;
+      }
+
+      .control-group:last-child {
+        margin-bottom: 0;
+      }
+
+      .control-group label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 0.35rem;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+      }
+
+      .button-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .btn {
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.15s ease;
+      }
+
+      .btn:hover {
+        background: #e2e8f0;
+      }
+
+      .btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
+
+      .result-card {
+        background: var(--card-bg);
+        padding: 1.25rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1.5px solid var(--border);
+        padding-bottom: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .result-header h2 {
+        font-size: 1.2rem;
+      }
+
+      .phase-badge {
+        background: var(--accent);
+        color: var(--primary);
+        padding: 0.2rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 1px solid var(--primary);
+      }
+
+      .skills-box {
+        background: var(--skill-bg);
+        color: var(--skill-text);
+        border: 1px solid var(--skill-border);
+        padding: 0.6rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        font-weight: 500;
+      }
+
+      .skills-box strong {
+        font-weight: 700;
+      }
+
+      .task-list {
+        list-style: none;
+      }
+
+      .task-item {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--primary);
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.6rem;
+        border-radius: 0 6px 6px 0;
+      }
+
+      .task-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .task-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .task-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .btn-detail {
+        background: var(--accent);
+        color: var(--primary);
+        border: 1px solid var(--primary);
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .btn-detail:hover {
+        background: var(--primary);
+        color: white;
+      }
+
+      .task-details {
+        display: none;
+        margin-top: 0.6rem;
+        padding: 0.6rem 0.8rem;
+        background: var(--detail-bg);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        color: #334155;
+        border-left: 2px solid var(--primary);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>RootLens — Compact 8-Week Action Plan</h1>
+        <p>
+          Select your <b>Role</b> and <b>Sprint Week</b> to inspect tasks,
+          required skills, and deep implementation details.
+        </p>
+      </header>
+
+      <div class="controls">
+        <div class="control-group">
+          <label>1. Select Role:</label>
+          <div class="button-grid" id="role-buttons">
+            <button class="btn active" onclick="setRole('backend')">
+              Backend
+            </button>
+            <button class="btn" onclick="setRole('frontend')">Frontend</button>
+            <button class="btn" onclick="setRole('ai')">AI / RCA Engine</button>
+            <button class="btn" onclick="setRole('data')">
+              Data Engineering
+            </button>
+            <button class="btn" onclick="setRole('devops')">DevOps</button>
+            <button class="btn" onclick="setRole('qa')">Research / QA</button>
+          </div>
+        </div>
+
+        <div class="control-group" style="margin-top: 0.75rem">
+          <label>2. Select Sprint Week (8-Week Compact):</label>
+          <div class="button-grid" id="week-buttons"></div>
+        </div>
+      </div>
+
+      <div class="result-card" id="output-card"></div>
+    </div>
+
+    <script>
+      const tasksData = {
+        backend: {
+          1: {
+            phase: "Phase 1: Setup & Contracts",
+            title: "Backend Skeleton & API Contracts",
+            skills:
+              "Python typing, FastAPI path operations, Pydantic Settings, PostgreSQL basics, SQLAlchemy 2.0 ORM, Alembic migrations, JWT hashing, OpenAPI/Swagger.",
+            tasks: [
+              {
+                name: "FastAPI Project Setup & Environment",
+                details:
+                  "Create `backend/app/main.py`. Set up settings using `pydantic-settings` to load `DATABASE_URL`, `JWT_SECRET`, and `LLM_API_KEY` from `.env`. Add `GET /health` returning `200 OK`.",
+              },
+              {
+                name: "Database Schema v1 & Alembic Migrations",
+                details:
+                  "Create SQLAlchemy 2.0 ORM models for `users`, `datasets`, `incidents`, `analysis_runs`, `evidence_items`, and `reports`. Add separate PostgreSQL schema `labels` for `ground_truth`. Set up Alembic migration scripts.",
+              },
+              {
+                name: "API Contract Specifications & Examples",
+                details:
+                  "Define request/response contracts for all endpoints in `docs/api-examples/`. Lock standard error response structure `{'error': {'code': '...', 'message': '...'}}` for both Investigator and Evaluator paths.",
+              },
+            ],
+          },
+          2: {
+            phase: "Phase 2: Platform Core",
+            title: "Authentication & Telemetry APIs",
+            skills:
+              "FastAPI dependencies, Multipart file uploads, Cursor pagination, FastAPI BackgroundTasks, Database transactions.",
+            tasks: [
+              {
+                name: "JWT Auth & Role-Based Access Control",
+                details:
+                  "Build `POST /auth/login` returning JWT access tokens. Implement `require_role('evaluator')` dependency. Ensure 401 for bad credentials and 403 for unauthorized route access.",
+              },
+              {
+                name: "Dataset Import & Multipart File Upload",
+                details:
+                  "Build `GET /datasets` and `POST /datasets/import`. Implement `POST /incidents/upload` to handle multipart uploads for metrics, logs, and topology files with row-level validation (HTTP 422 on failure).",
+              },
+              {
+                name: "Telemetry Query Endpoints & Background Runner",
+                details:
+                  "Implement `GET /incidents/{id}/metrics` and `GET /incidents/{id}/logs` using cursor pagination. Implement `POST /incidents/{id}/analyze` using `FastAPI BackgroundTasks` with state handling (`queued`, `running`, `done`, `failed`).",
+              },
+            ],
+          },
+          3: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Engine Pipeline & Result APIs",
+            skills:
+              "Python module composition, Custom JSON serializers (handling Numpy/Pandas types), Logging, Error handlers.",
+            tasks: [
+              {
+                name: "Connect Runner to Processing Pipeline",
+                details:
+                  "Wire background task runner to invoke Canonical Loaders, Windowing, Scoring, NetworkX PageRank, and Evidence Generator sequentially, updating current execution step status in DB.",
+              },
+              {
+                name: "Result & Service Topology Graph Endpoints",
+                details:
+                  "Implement `GET /runs/{run_id}/result` returning ranked hypotheses and evidence packets. Implement `GET /incidents/{id}/graph` returning graph nodes and edges with calculated anomaly flow scores.",
+              },
+            ],
+          },
+          4: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Runner Error Handling & Optimization",
+            skills:
+              "FastAPI lifecycle events, Exception handling, Database connection pooling, DB Indexing.",
+            tasks: [
+              {
+                name: "Background Worker Fail-safe & Cleanup",
+                details:
+                  "Add startup listener to mark zombie 'running' jobs as 'failed (server restarted)'. Add try-except handlers to persist failure trace messages in database.",
+              },
+              {
+                name: "Database Query Tuning & Serialization",
+                details:
+                  "Optimize DB joins on `evidence_items`. Add custom JSON serializing for Numpy and Pandas data types returned by the RCA engine.",
+              },
+            ],
+          },
+          5: {
+            phase: "Phase 4: LLM & Validation",
+            title: "Evidence Validator & Report Generator",
+            skills:
+              "Python Regex (String & Number extraction), Validation pattern design, File download response headers.",
+            tasks: [
+              {
+                name: "Build Evidence Citation Validator",
+                details:
+                  "Implement `EvidenceValidator` class. Use regex to extract numeric claims and cited packet IDs `[P1]`, verifying against original telemetry data (1% tolerance). Flag unverified statements or drop invalid claims.",
+              },
+              {
+                name: "Report Assembly & Export Endpoints",
+                details:
+                  "Build `GET /incidents/{id}/report` and `GET /incidents/{id}/report/export` returning structured report JSON containing summary, confidence score, validation statistics, and JSON export headers.",
+              },
+            ],
+          },
+          6: {
+            phase: "Phase 5: Evaluation Harness",
+            title: "Evaluator Routes & Ground Truth Isolation",
+            skills:
+              "PostgreSQL RBAC, Read-only reporting API design, Role-based route guards.",
+            tasks: [
+              {
+                name: "Evaluator-Only Endpoints",
+                details:
+                  "Build `POST /eval/runs`, `GET /eval/runs/{id}/results`, and `GET /eval/ground-truth/{incident_id}`. Enforce strict HTTP 403 Forbidden for non-evaluator roles.",
+              },
+              {
+                name: "Automated Leakage Check Endpoint",
+                details:
+                  "Build `GET /eval/leakage-test` returning current status of database schema isolation checks and CI test runs.",
+              },
+            ],
+          },
+          7: {
+            phase: "Phase 6: Hardening & Security",
+            title: "Security & Upload Sanitization",
+            skills:
+              "OWASP API Security Top 10, CORS policies, Rate limiting algorithms, Input sanitization.",
+            tasks: [
+              {
+                name: "Rate Limiting & File Input Sanitization",
+                details:
+                  "Implement rate limiting on `/auth/login` (5 failures/min). Sanitize uploaded file names and restrict file extensions. Configure CORS policies to frontend domain only.",
+              },
+              {
+                name: "Dependency Security Audit",
+                details:
+                  "Run `pip-audit` and resolve high-severity vulnerability dependencies in `requirements.txt`.",
+              },
+            ],
+          },
+          8: {
+            phase: "Phase 6: Defense Prep",
+            title: "Final Backend Release & Docs",
+            skills:
+              "OpenAPI specification, Technical documentation, Production logging & readiness.",
+            tasks: [
+              {
+                name: "Auto-Generated Open API Guide",
+                details:
+                  "Finalize OpenAPI docs at `/docs` with descriptions and response codes for every endpoint.",
+              },
+              {
+                name: "Final System Production Readiness",
+                details:
+                  "Verify all background tasks, database connections, and LLM retry policies under cold-start conditions.",
+              },
+            ],
+          },
+        },
+        frontend: {
+          1: {
+            phase: "Phase 1: Setup & Contracts",
+            title: "React Shell & Page Wireframes",
+            skills:
+              "JavaScript ES6+, TypeScript basics, React components/props/hooks, React Router, Tailwind CSS, Fetch API.",
+            tasks: [
+              {
+                name: "Vite + React + Tailwind Project Setup",
+                details:
+                  "Initialize React app with TypeScript and Tailwind CSS. Setup `React Router` with routes `/login`, `/incidents`, `/incidents/:id/report`, and `/evaluation`.",
+              },
+              {
+                name: "UI Wireframes & Typed API Client",
+                details:
+                  "Design wireframes for all 3 pages in Figma or paper. Build `src/api/client.ts` with base URL configuration and typed error handling.",
+              },
+            ],
+          },
+          2: {
+            phase: "Phase 2: Platform Core",
+            title: "Login & Page 1 Incident Management",
+            skills:
+              "React Context API, Protected routes, SessionStorage, FormData file uploading, Recharts / ECharts basics.",
+            tasks: [
+              {
+                name: "Auth Context & Protected Routes",
+                details:
+                  "Build Login form UI. Store JWT in memory/sessionStorage. Implement Protected Route guard that redirects unauthenticated users to `/login`.",
+              },
+              {
+                name: "Page 1: Benchmark & File Upload UI",
+                details:
+                  "Build Benchmark dataset library table with 'Import' action. Build multi-file upload form with row-level HTTP 422 error display table.",
+              },
+              {
+                name: "Chart Components (MetricChart & LogTable)",
+                details:
+                  "Build `MetricChart` using Recharts/ECharts with alert-time vertical line. Build `LogTable` with colored severity badges (Error/Warn) and cursor loading.",
+              },
+            ],
+          },
+          3: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Page 2 Result Layout & Graph UI",
+            skills:
+              "Polling patterns (setInterval/cleanup), Conditional UI rendering, React Flow or Cytoscape.js basics.",
+            tasks: [
+              {
+                name: "Analysis Execution Status Panel",
+                details:
+                  "Add 'Analyze' button to incident detail view. Implement polling loop on `GET /runs/{id}` to show current step progress (Preprocessing, Scoring, Graph, LLM).",
+              },
+              {
+                name: "Page 2: Hypothesis Cards & Badges",
+                details:
+                  "Display ranked hypothesis list with score bars, predicted fault type, and evidence badges (`Observed` in green, `Inferred` in blue).",
+              },
+            ],
+          },
+          4: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Interactive Topology Graph",
+            skills:
+              "Graph visualization layout algorithms (Dagre/Force), Shared state management between graph and cards.",
+            tasks: [
+              {
+                name: "Service Call Graph Renderer",
+                details:
+                  "Integrate React Flow or Cytoscape.js to render topology nodes and edges. Color nodes dynamically based on calculated anomaly scores.",
+              },
+              {
+                name: "Graph-Hypothesis Cross Interaction",
+                details:
+                  "Enable bidirectional selection: clicking a hypothesis highlights its node/path in graph; clicking a graph node filters the hypothesis view.",
+              },
+            ],
+          },
+          5: {
+            phase: "Phase 4: LLM & Validation",
+            title: "Report View & Evidence Deep-Linking",
+            skills:
+              "Accessible UI colors/badges, Browser blob file downloading, Component event propagation.",
+            tasks: [
+              {
+                name: "Report Header & Citation Deep-Links",
+                details:
+                  "Render executive summary card, confidence level badge, and disclaimer notice. Render clickable citation badges (e.g., `[P1]`).",
+              },
+              {
+                name: "Evidence Deep-Linking & Chart Shading",
+                details:
+                  "Configure citation clicks to scroll to and highlight relevant observation range in `MetricChart` with shaded background.",
+              },
+            ],
+          },
+          6: {
+            phase: "Phase 5: Evaluation Harness",
+            title: "Page 3: Evaluation Dashboard UI",
+            skills:
+              "Data table sorting, Role-based route guards, Multi-series bar charts.",
+            tasks: [
+              {
+                name: "Accuracy Comparison Tables & Charts",
+                details:
+                  "Build Evaluation Dashboard (Evaluator role only). Render performance tables comparing RootLens vs Baselines across Top-1, Top-3, Avg@5.",
+              },
+              {
+                name: "Leakage Status Card & Failed Cases",
+                details:
+                  "Display Data Leakage CI check badge. Build table of failed cases with quick links to view incident data.",
+              },
+            ],
+          },
+          7: {
+            phase: "Phase 6: Hardening & Usability",
+            title: "Usability Testing & UI Polish",
+            skills:
+              "Usability testing methodologies (think-aloud), Web accessibility (ARIA, contrast ratios, keyboard focus).",
+            tasks: [
+              {
+                name: "5-User Usability Testing",
+                details:
+                  "Conduct usability sessions with 5 users. Observe confusion points during incident import and report reading; refine tooltips and layout.",
+              },
+              {
+                name: "Responsive & Accessibility Tweaks",
+                details:
+                  "Fix keyboard focus states, color contrast ratios, and layout responsiveness across screen widths down to small laptop displays.",
+              },
+            ],
+          },
+          8: {
+            phase: "Phase 6: Defense Prep",
+            title: "Final UI Readiness & Demo Assist",
+            skills:
+              "UI polish, Layout shift elimination, Video capture & presentation support.",
+            tasks: [
+              {
+                name: "Final Visual Polish",
+                details:
+                  "Eliminate layout shifts, fix loading spinners, and ensure clean empty/error states on all 3 pages.",
+              },
+              {
+                name: "Demo Screen Recording",
+                details:
+                  "Help capture backup video recording of end-to-end 7-step demo path.",
+              },
+            ],
+          },
+        },
+        ai: {
+          1: {
+            phase: "Phase 1: Setup & Contracts",
+            title: "RCAEval Setup & BARO Replication",
+            skills:
+              "Python Data Science (Pandas, Numpy), RCAEval benchmark usage, Change-point detection concepts, LLM HTTP client.",
+            tasks: [
+              {
+                name: "Environment Setup & Baseline Verification",
+                details:
+                  "Install `RCAEval`. Run `main.py --method baro --dataset re2-ob` to replicate published benchmark numbers (Avg@5).",
+              },
+              {
+                name: "LLM Provider Smoke Test",
+                details:
+                  "Write simple Python script testing API calls to chosen LLM provider (OpenAI or local Ollama). Verify latency and response parsing.",
+              },
+            ],
+          },
+          2: {
+            phase: "Phase 2: Platform Core",
+            title: "Metric Anomaly & Log Signal Logic",
+            skills:
+              "Robust statistics (Median, MAD, Z-score), Pandas GroupBy/Agg transformations, Time series windowing.",
+            tasks: [
+              {
+                name: "Metric Robust Z-score Formulation",
+                details:
+                  "Formulate Robust Z-Score calculation using median and Median Absolute Deviation (MAD) across baseline vs anomaly time windows. Keep top 3 metrics per service.",
+              },
+              {
+                name: "Log Signal Extractor Prototype",
+                details:
+                  "Prototype log template error increase ratio and new template counter on sample RE2 log files.",
+              },
+            ],
+          },
+          3: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Graph Personalization & Hypotheses",
+            skills:
+              "NetworkX PageRank & Personalization, Directed graph traversal, Rule-based classification.",
+            tasks: [
+              {
+                name: "Personalized PageRank Ranking",
+                details:
+                  "Combine metric and log anomaly scores ($w_1=0.7, w_2=0.3$). Build NetworkX graph, reverse edge directions, and run `networkx.pagerank` with personalization scores.",
+              },
+              {
+                name: "Fault Type Rule System",
+                details:
+                  "Construct rule table mapping top metric keywords (e.g., `cpu`, `mem`, `latency`, `socket`) to predicted fault types.",
+              },
+            ],
+          },
+          4: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Evidence Packets & Dev Scoreboard",
+            skills:
+              "Pydantic structured data modeling, Top-k accuracy metrics, Avg@5 scoring algorithms.",
+            tasks: [
+              {
+                name: "Evidence Packet Construction",
+                details:
+                  "Build structured `EvidencePacket` objects (`observed` for metric Z-scores, `inferred` for topology graph call paths) with unique IDs (`P1`, `P2`).",
+              },
+              {
+                name: "Dev Set Weekly Scoreboard",
+                details:
+                  "Set up `eval_dev.py` script. Run weekly evaluation on Dev cases and append accuracy scores to `docs/results.md`.",
+              },
+            ],
+          },
+          5: {
+            phase: "Phase 4: LLM & Validation",
+            title: "LLM Client & Evidence-Only Prompts",
+            skills:
+              "Prompt engineering (Constraints, Few-Shot, JSON schema enforcement), Rank correlation (Spearman), Calibration.",
+            tasks: [
+              {
+                name: "Swappable LLM Client Implementation",
+                details:
+                  "Build `LLMClient` with timeout (30s) and retry logic. Support both HTTP API and local Ollama model server via configuration.",
+              },
+              {
+                name: "Evidence-Grounded Prompt Engineering",
+                details:
+                  "Design prompt template forcing LLM to cite evidence IDs `[P1]` for every statement and strictly restrict claims to provided packets only.",
+              },
+              {
+                name: "Confidence & Insufficient Evidence Logic",
+                details:
+                  "Calculate confidence score based on top-1 margin, metric-log rank correlation, and share of observed packets. Trigger `insufficient_evidence` when confidence < 0.25.",
+              },
+            ],
+          },
+          6: {
+            phase: "Phase 5: Evaluation Harness",
+            title: "Baseline Models & Qualitative Error Analysis",
+            skills:
+              "Baseline model design, Qualitative error analysis & categorization, Experiment reproducibility.",
+            tasks: [
+              {
+                name: "Baseline 1 Implementation",
+                details:
+                  "Build Baseline 1 model ranking services strictly by maximum metric Z-score (ignoring logs, graph, and LLM).",
+              },
+              {
+                name: "Qualitative Error Categorization",
+                details:
+                  "Analyze 15 failed test cases. Categorize failures into missing metric, wrong graph, noisy log, or LLM reasoning errors for the thesis.",
+              },
+            ],
+          },
+          7: {
+            phase: "Phase 6: Hardening & Docs",
+            title: "Thesis Writing & Prompt Fixes",
+            skills:
+              "Academic technical writing, Inter-rater agreement analysis, Prompt vulnerability patching.",
+            tasks: [
+              {
+                name: "Engine Implementation Thesis Section",
+                details:
+                  "Document mathematical formulations (Z-score, PageRank, Evidence Packets, Prompt Templates) for the graduation thesis.",
+              },
+              {
+                name: "Prompt Edge Case Patching",
+                details:
+                  "Patch prompt templates based on human review findings to prevent hallucinated service names.",
+              },
+            ],
+          },
+          8: {
+            phase: "Phase 6: Defense Prep",
+            title: "Final Engine Verification",
+            skills:
+              "Performance bottleneck optimization, Execution timing verification.",
+            tasks: [
+              {
+                name: "RCA Engine Final Verification",
+                details:
+                  "Ensure engine execution time stays under 30 seconds for complex cases during defense demo.",
+              },
+            ],
+          },
+        },
+        data: {
+          1: {
+            phase: "Phase 1: Setup & Contracts",
+            title: "RE2 Inspection & Dev/Test Split",
+            skills:
+              "Pandas (read_parquet, describe, groupby), Unix timestamps, Time-series basics, Train/Dev/Test data splitting rules.",
+            tasks: [
+              {
+                name: "Download & Inspect RCAEval RE2",
+                details:
+                  "Download RE2 suite from Hugging Face using `snapshot_download`. Load `cases.parquet` and document column structure, sampling rates, and missing values in `docs/data-notes.md`.",
+              },
+              {
+                name: "Honest Dev / Test Split",
+                details:
+                  "Create `data/split.csv` allocating 1/3 of RE2 cases to 'dev' (tuning) and 2/3 to 'test' (held-out). Commit split file to repository.",
+              },
+            ],
+          },
+          2: {
+            phase: "Phase 2: Platform Core",
+            title: "Canonical Metric & Log Loaders",
+            skills:
+              "Pandas data manipulation (melt, resample, to_datetime), NetworkX DiGraph creation, Parquet file IO (Pathlib).",
+            tasks: [
+              {
+                name: "Canonical Metric & Log Loaders",
+                details:
+                  "Write `load_metrics()` and `load_logs()` returning standardized DataFrames (UTC timestamps, normalized service and metric columns, duplicate removal).",
+              },
+              {
+                name: "Topology Parser & Parquet Storage Layout",
+                details:
+                  "Write `parse_topology()` converting YAML/JSON topology files into NetworkX graphs. Implement incident file storage under `data/incidents/{id}/` as Parquet files.",
+              },
+            ],
+          },
+          3: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Upload Validation & Windowing",
+            skills:
+              "Pandas dtype validation, Time-series window slicing, Deterministic hash ID generation.",
+            tasks: [
+              {
+                name: "Upload Data Validator",
+                details:
+                  "Build file input validators ensuring required columns (`time`, `service`, `metric`, `value`), rejecting files > 200MB, and returning line-number error lists.",
+              },
+              {
+                name: "Time Window Slicing & Observation IDs",
+                details:
+                  "Implement `cut_windows()` function extracting baseline (10m) and anomaly (5m) periods. Generate stable observation IDs (e.g., `M:cartservice:cpu:10:00-10:05`).",
+              },
+            ],
+          },
+          4: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Log Templating & In-Memory Caching",
+            skills:
+              "Python Regex (Log templating), Counters, Memory optimization, Caching patterns.",
+            tasks: [
+              {
+                name: "Log Template Normalization",
+                details:
+                  "Implement regex log message template normalization (replacing IPs, UUIDs, hex strings with `<*>`). Count new templates appearing in anomaly window.",
+              },
+              {
+                name: "DataFrame In-Memory Caching",
+                details:
+                  "Set up 10-minute in-memory caching for parsed Parquet telemetry frames to speed up repeated queries.",
+              },
+            ],
+          },
+          5: {
+            phase: "Phase 4: LLM & Validation",
+            title: "Telemetry Integrity Verification",
+            skills: "Data validation testing, Timestamp synchronization.",
+            tasks: [
+              {
+                name: "Data Integrity Verification",
+                details:
+                  "Verify observation IDs and telemetry timestamps across 15 Dev test cases to ensure perfect matching for Evidence Validator.",
+              },
+            ],
+          },
+          6: {
+            phase: "Phase 5: Evaluation Harness",
+            title: "Batch Dataset Execution & Seed Set",
+            skills: "Batch script execution, Logging, Data seed selection.",
+            tasks: [
+              {
+                name: "Batch Dataset Run Execution",
+                details:
+                  "Run data ingestion and windowing across all RE2-OB and RE2-TT test cases for Phase 5 evaluation.",
+              },
+              {
+                name: "Demo Seed Data Preparation",
+                details:
+                  "Prepare 5 high-quality seed cases (including 1 insufficient evidence case) for the final defense presentation.",
+              },
+            ],
+          },
+          7: {
+            phase: "Phase 6: Hardening & Docs",
+            title: "Data Architecture Documentation",
+            skills: "Technical data flow diagramming, Schema documentation.",
+            tasks: [
+              {
+                name: "Data Architecture Chapter",
+                details:
+                  "Document telemetry formats, normalization logic, and storage layout for the final report.",
+              },
+            ],
+          },
+          8: {
+            phase: "Phase 6: Defense Prep",
+            title: "Final Data Pipeline Check",
+            skills: "Docker volume data verification, Standalone data loading.",
+            tasks: [
+              {
+                name: "Seed Data Loading Verification",
+                details:
+                  "Verify seed cases load instantly from local Docker volumes without network dependency.",
+              },
+            ],
+          },
+        },
+        devops: {
+          1: {
+            phase: "Phase 1: Setup & Contracts",
+            title: "Docker Compose & CI/CD Pipeline",
+            skills:
+              "Linux CLI, Docker & Docker Compose, GitHub Actions YAML, Git branching & PR workflow.",
+            tasks: [
+              {
+                name: "Docker Compose Environment",
+                details:
+                  "Build `docker-compose.yml` with `postgres`, `backend`, and `frontend` services, named database volumes, and `.env.example`.",
+              },
+              {
+                name: "GitHub Actions CI & Branch Protection",
+                details:
+                  "Set up GitHub Actions running `pytest` and `npm run build` on PRs. Enforce branch protection requiring 1 review approval.",
+              },
+            ],
+          },
+          2: {
+            phase: "Phase 2: Platform Core",
+            title: "Database Security Roles & Storage",
+            skills:
+              "PostgreSQL Administration (GRANT/REVOKE, Schema isolation), Shell scripting, Environment variables.",
+            tasks: [
+              {
+                name: "Database Security Isolation Roles",
+                details:
+                  "Create `app_engine` (no access to `labels` schema) and `app_eval` DB roles. Write seed script creating demo accounts with hashed passwords.",
+              },
+            ],
+          },
+          3: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Performance Profiling & Bottlenecks",
+            skills:
+              "Python Profiling (`cProfile`, `time`), Memory profiling, Performance bottleneck identification.",
+            tasks: [
+              {
+                name: "Performance Profiling & Memory Caps",
+                details:
+                  "Profile memory and runtime on largest dataset (Train Ticket). Ensure full analysis completes in under 30s in `docs/performance.md`.",
+              },
+            ],
+          },
+          4: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Secrets Check & Optimization",
+            skills:
+              "Git secret scanning, Docker multi-stage build optimization, Layer caching.",
+            tasks: [
+              {
+                name: "Secrets Commit Prevention Check",
+                details:
+                  "Add CI check blocking committed API keys or secrets. Optimize Docker image layer caching.",
+              },
+            ],
+          },
+          5: {
+            phase: "Phase 4: LLM & Validation",
+            title: "LLM Quotas & Caching Security",
+            skills:
+              "Rate limiting algorithms, Secret pattern matching, Cache invalidation.",
+            tasks: [
+              {
+                name: "LLM Rate Limits & Daily Quota Control",
+                details:
+                  "Build daily counter table enforcing max 200 LLM calls/day (HTTP 429 when exceeded). Implement LLM output caching per incident and prompt version.",
+              },
+            ],
+          },
+          6: {
+            phase: "Phase 5: Evaluation Harness",
+            title: "Data Leakage Test Automation",
+            skills:
+              "Docker Compose profiles, Dependency pinning, Automated security testing.",
+            tasks: [
+              {
+                name: "Automated Data Leakage CI Test",
+                details:
+                  "Automate CI test confirming `app_engine` gets permission error on `labels.ground_truth` and that prompt string contains no injected ground-truth service names.",
+              },
+              {
+                name: "Reproducible Evaluation Docker Profile",
+                details:
+                  "Build Docker Compose profile `eval` for 1-command execution of full evaluation suite.",
+              },
+            ],
+          },
+          7: {
+            phase: "Phase 6: Hardening & Release",
+            title: "Production Build & Security Audit",
+            skills:
+              "Nginx web server configuration, HTTPS/TLS basics, Security audit tools (`pip-audit`, `npm audit`).",
+            tasks: [
+              {
+                name: "Production Release Build & Deployment",
+                details:
+                  "Build production Nginx frontend image. Configure 1-command startup script seeding demo accounts and 5 demo cases.",
+              },
+            ],
+          },
+          8: {
+            phase: "Phase 6: Defense Prep",
+            title: "Clean Laptop Demo Verification",
+            skills:
+              "Production environment verification, Offline container execution.",
+            tasks: [
+              {
+                name: "Clean Machine Demo Verification",
+                details:
+                  "Test full 1-command startup (`docker compose up`) on a clean laptop without internet access.",
+              },
+            ],
+          },
+        },
+        qa: {
+          1: {
+            phase: "Phase 1: Setup & Contracts",
+            title: "Literature Notes & Evaluation Plan",
+            skills:
+              "Academic research paper reading, Evaluation metrics (Precision, Recall, Top-k, Avg@5), Test plan design.",
+            tasks: [
+              {
+                name: "Literature Syntheses & Evaluation Recipe",
+                details:
+                  "Write notes on RCAEval, BARO, AetherLog, OpenRCA, Loghub. Author `docs/evaluation-plan.md` defining metrics (Top-1, Top-3, Avg@5, unsupported claim rate) and honest Dev/Test rules.",
+              },
+            ],
+          },
+          2: {
+            phase: "Phase 2: Platform Core",
+            title: "Test Builders & Role Security Checks",
+            skills:
+              "Pytest fixtures & parametrization, Test pyramid methodology, HTTP API testing with FastAPI TestClient.",
+            tasks: [
+              {
+                name: "Test Data Builders & Role Tests",
+                details:
+                  "Build pytest fixtures for valid/invalid metrics and logs DataFrames. Write unit tests enforcing HTTP 401 and 403 route permissions.",
+              },
+            ],
+          },
+          3: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Weekly Evaluation Scoreboard",
+            skills:
+              "Top-k accuracy evaluation, Test result reporting, Automation scripting.",
+            tasks: [
+              {
+                name: "Weekly Scoreboard Execution",
+                details:
+                  "Run `eval_dev.py` every Friday against Dev cases, record Top-k metrics, and log progress in `docs/results.md`.",
+              },
+            ],
+          },
+          4: {
+            phase: "Phase 3: RCA Engine Wiring",
+            title: "Engine Unit Test Suite",
+            skills:
+              "Mathematical output testing, Pydantic schema validation testing.",
+            tasks: [
+              {
+                name: "Engine Unit Tests",
+                details:
+                  "Write unit tests verifying Z-score mathematical output and Evidence Packet formatting.",
+              },
+            ],
+          },
+          5: {
+            phase: "Phase 4: LLM & Validation",
+            title: "Human LLM Output Quality Review",
+            skills:
+              "Qualitative text auditing, Inter-rater agreement scoring, Edge-case documentation.",
+            tasks: [
+              {
+                name: "Human LLM Output Quality Audit",
+                details:
+                  "Audit LLM outputs across 15 Dev cases on review sheet (checking cited numbers, hallucinated services, and readability). Provide prompt patch list to AI lead.",
+              },
+            ],
+          },
+          6: {
+            phase: "Phase 5: Evaluation Harness",
+            title: "Full Evaluation Runner & Leakage Test",
+            skills:
+              "Experiment reproducibility, Pandas result metric computation, Security negative testing.",
+            tasks: [
+              {
+                name: "Evaluation Harness Execution",
+                details:
+                  "Write and execute `run_eval.py` over test split. Generate thesis-ready tables comparing Baseline 1 vs RootLens across all fault types.",
+              },
+              {
+                name: "Execute Data Leakage Test",
+                details:
+                  "Execute automated Data Leakage Test suite and verify pass status on Evaluation Dashboard.",
+              },
+            ],
+          },
+          7: {
+            phase: "Phase 6: Hardening & Testing",
+            title: "End-to-End Testing & Thesis Assembly",
+            skills:
+              "Playwright E2E UI testing (optional), Technical writing & report assembly.",
+            tasks: [
+              {
+                name: "End-to-End Automated Testing",
+                details:
+                  "Write E2E test verifying full user journey (Login -> Import -> Analyze -> View Report -> Export JSON).",
+              },
+              {
+                name: "Final Thesis Compilation",
+                details:
+                  "Assemble final thesis report chapters from all team members into unified document.",
+              },
+            ],
+          },
+          8: {
+            phase: "Phase 6: Defense Prep",
+            title: "Defense Rehearsal & Backup Video",
+            skills:
+              "Technical presentation skills, Scripted demo rehearsing, Video screen recording.",
+            tasks: [
+              {
+                name: "Defense Rehearsals & Backup Video",
+                details:
+                  "Conduct 3 full timed rehearsals of 7-step demo script. Record backup video of complete demo path.",
+              },
+            ],
+          },
+        },
+      };
+
+      let currentRole = "backend";
+      let currentWeek = 1;
+
+      const weekButtonsContainer = document.getElementById("week-buttons");
+      for (let i = 1; i <= 8; i++) {
+        const btn = document.createElement("button");
+        btn.className = `btn ${i === 1 ? "active" : ""}`;
+        btn.innerText = `Week ${i}`;
+        btn.onclick = () => setWeek(i);
+        btn.id = `week-btn-${i}`;
+        weekButtonsContainer.appendChild(btn);
+      }
+
+      function setRole(role) {
+        currentRole = role;
+        document
+          .querySelectorAll("#role-buttons .btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        event.target.classList.add("active");
+        render();
+      }
+
+      function setWeek(week) {
+        currentWeek = week;
+        document
+          .querySelectorAll("#week-buttons .btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        document.getElementById(`week-btn-${week}`).classList.add("active");
+        render();
+      }
+
+      function toggleDetail(index) {
+        const detailBox = document.getElementById(`detail-${index}`);
+        const btn = document.getElementById(`btn-detail-${index}`);
+        if (detailBox.style.display === "block") {
+          detailBox.style.display = "none";
+          btn.innerText = "Show Details";
+        } else {
+          detailBox.style.display = "block";
+          btn.innerText = "Hide Details";
+        }
+      }
+
+      function render() {
+        const output = document.getElementById("output-card");
+        const roleData = tasksData[currentRole];
+
+        if (!roleData || !roleData[currentWeek]) {
+          output.innerHTML = `<div style="text-align:center; color: var(--text-muted); padding: 1.5rem;">No tasks assigned for this week.</div>`;
+          return;
+        }
+
+        const weekData = roleData[currentWeek];
+        const roleNameFormatted = currentRole.toUpperCase();
+
+        let tasksHtml = weekData.tasks
+          .map(
+            (t, idx) => `
+            <li class="task-item">
+                <div class="task-top">
+                    <div class="task-title">${t.name}</div>
+                    <button class="btn-detail" id="btn-detail-${idx}" onclick="toggleDetail(${idx})">Show Details</button>
+                </div>
+                <div class="task-details" id="detail-${idx}">
+                    <strong>Build Instructions & Verification:</strong>
+                    <p style="margin-top: 0.2rem;">${t.details}</p>
+                </div>
+            </li>
+        `,
+          )
+          .join("");
+
+        output.innerHTML = `
+            <div class="result-header">
+                <div>
+                    <h2>Week ${currentWeek}: ${weekData.title}</h2>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">Role: <b>${roleNameFormatted}</b></span>
+                </div>
+                <span class="phase-badge">${weekData.phase}</span>
+            </div>
+            <div class="skills-box">
+                <strong>💡 Required Skills For Week ${currentWeek}:</strong> ${weekData.skills}
+            </div>
+            <ul class="task-list">
+                ${tasksHtml}
+            </ul>
+        `;
+      }
+
+      render();
+    </script>
+  </body>
+</html>

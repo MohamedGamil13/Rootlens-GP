@@ -1,0 +1,766 @@
+# Rootlens – Complete Project Explanation Script
+## Logs-Only Root Cause Analysis for Microservice Systems
+
+### 1. Introduction – فكرة المشروع والمشكلة اللي بيحلها
+
+خلينا نبدأ بفكرة المشروع من الأساس.
+
+إحنا حاليًا عندنا أنظمة Software كبيرة، وخصوصًا الأنظمة اللي مبنية باستخدام Microservices Architecture. النظام بيكون متقسم إلى مجموعة Services، وكل Service مسؤولة عن جزء معين من الـ Business Logic.
+
+مثلًا لو عندنا E-commerce System، ممكن يكون عندنا User Service وOrder Service وPayment Service وInventory Service وNotification Service.
+
+كل Service بتشتغل بشكل مستقل، لكن في نفس الوقت الخدمات دي بتتواصل مع بعضها علشان تنفذ عملية واحدة.
+
+المشكلة بتبدأ لما يحصل Incident أو Failure في النظام.
+
+مثلًا المستخدم يحاول يعمل Order، لكن العملية تفشل. لما نبدأ نراجع الـ Logs هنلاقي إن Order Service طلعت Error، وPayment Service طلعت Error، وNotification Service كمان طلعت Error.
+
+هنا بيظهر سؤال مهم جدًا: مين فيهم السبب الحقيقي للمشكلة؟
+
+ممكن Order Service تكون طلعت Timeout، لكن السبب الحقيقي إن Payment Service عندها مشكلة في الاتصال بالـ Database.
+
+بالتالي Order وNotification مجرد Services اتأثرت بالمشكلة، لكن مش هي السبب الأساسي.
+
+المهندس في الحالة دي محتاج يراجع آلاف أو ملايين الـ Log Lines، ويربط الأحداث ببعض، ويعرف المشكلة بدأت فين، وإزاي انتقلت لباقي الخدمات.
+
+وده بياخد وقت ومجهود كبير.
+
+هنا بتيجي فكرة مشروعنا Rootlens.
+
+Rootlens هو Automated Root Cause Analysis System، وظيفته إنه يستقبل Logs الخاصة بالـ Microservices، ويحللها علشان يحدد الـ Service الأكثر احتمالًا إنها تكون السبب الحقيقي للمشكلة، ويقدم الأدلة اللي اعتمد عليها، ويحكي تسلسل الأحداث، ويقترح حلول للمشكلة.
+
+وفيه قرار مهم جدًا في المشروع: إحنا بنشتغل Logs Only.
+
+يعني مش بنعتمد على Metrics زي CPU Usage وMemory وLatency، ومش بنعتمد على Distributed Traces.
+
+إحنا عايزين نختبر قدرتنا على اكتشاف الـ Root Cause باستخدام الـ Logs فقط.
+
+وده في نفس الوقت ميزة بحثية وتحدي تقني كبير.
+
+---
+
+### 2. System Overview – السيستم بياخد إيه وبيطلع إيه؟
+
+خلينا نشوف الـ Input والـ Output.
+
+الـ Input عندنا عبارة عن:
+
+1. Log Files من الخدمات المختلفة.
+2. Incident Time Window، يعني الفترة الزمنية اللي حصلت فيها المشكلة.
+3. Symptom Description بشكل اختياري، زي إن المستخدم يقول إن عمليات الدفع بتفشل.
+4. Service List أو Topology بشكل اختياري.
+
+أما الـ Output فبيكون:
+
+1. Ranked List of Suspect Services.
+2. Confidence Scores لكل Service.
+3. Supporting Log Evidence.
+4. Incident Narrative يشرح تسلسل المشكلة.
+5. Root Cause Category لو متاحة.
+6. Prioritized Mitigation Suggestions.
+
+يعني في النهاية المستخدم مش بياخد مجرد اسم Service، لكنه بياخد تقرير كامل يشرح المشكلة والأدلة والحلول المقترحة.
+
+ومهم نوضح إن Rootlens مش بيصلح المشكلة بشكل أوتوماتيكي، هو بيحلل ويقترح Remediation Actions فقط.
+
+---
+
+### 3. System Architecture – السيستم متقسم إزاي؟
+
+الـ Architecture بتاعت Rootlens متقسمة إلى 6 Layers أساسية، بالإضافة إلى Evaluation Harness.
+
+التقسيم ده معمول علشان نفصل المهام عن بعضها، ونخلي معالجة البيانات الأولية تتم باستخدام Components سريعة وأقل تكلفة، وبعد كده ندخل الـ LLM في مرحلة التحقيق الفعلي.
+
+خلينا نمشي Layer by Layer.
+
+### L1 – Ingestion & Normalization
+
+أول Layer هي L1، ودي مسؤولة عن استقبال الـ Logs وتوحيد شكلها.
+
+المشكلة إن كل Service ممكن تطلع Logs بتنسيق مختلف.
+
+Service ممكن تستخدم Timestamp بشكل معين، وService تانية تستخدم Format مختلف، وكمان ممكن يكون عندنا اختلاف في أسماء مستويات الـ Severity.
+
+علشان كده إحنا محتاجين نعمل Normalization.
+
+المرحلة دي بتعمل أربع حاجات أساسية:
+
+أولًا: توحيد الـ Timestamps باستخدام UTC ISO-8601 بدقة Milliseconds.
+
+ثانيًا: توحيد الـ Severity Levels. يعني لو عندنا CRITICAL أو PANIC أو SEVERE، نحولهم إلى Standard Levels زي DEBUG وINFO وWARN وERROR وFATAL.
+
+ثالثًا: استخراج Metadata من الـ Logs، زي Service Name وPod وTrace ID وRequest ID وError Code.
+
+رابعًا: التعامل مع Multi-line Stack Traces، لأن بعض الأخطاء بتكون متقسمة على أكتر من سطر، وإحنا محتاجين نجمعها في Record واحدة.
+
+الناتج من المرحلة دي هو Normalized Log Records.
+
+يعني بدل ما كل Service يكون ليها Format مختلف، بقى عندنا Standard Schema كل السيستم يقدر يتعامل معاه.
+
+### L2 – Parsing & Log Store
+
+بعد ما وحدنا شكل الـ Logs، بنوصل للمرحلة التانية وهي Parsing & Log Storage.
+
+هنا عندنا مشكلة إن الـ Logs ممكن تحتوي على آلاف أو ملايين الرسائل المتشابهة.
+
+مثلًا:
+
+Connection refused to payment-service:8080
+
+Connection refused to payment-service:8081
+
+Connection refused to payment-service:8082
+
+بالنسبة لينا كمهندسين، دي تقريبًا نفس المشكلة، لكن النصوص مختلفة بسبب القيم المتغيرة.
+
+علشان كده هنستخدم Library اسمها Drain3.
+
+Drain3 بتعمل حاجة اسمها Log Template Mining.
+
+يعني بتتعرف على الأجزاء الثابتة في الـ Log، وتفصلها عن الأجزاء المتغيرة.
+
+مثلًا:
+
+Original Log:
+Connection refused to payment-service:8080
+
+Template:
+Connection refused to <*>:<*>
+
+Parameters:
+payment-service, 8080
+
+بالتالي بدل ما نتعامل مع كل رسالة باعتبارها رسالة جديدة، نقدر نجمع الرسائل المتشابهة تحت Template واحدة.
+
+بعد كده بنخزن الـ Raw Logs والـ Templates والـ Parameters والـ Service والـ Timestamp والـ Severity.
+
+وكمان بنعمل Time Bucketing، يعني نقسم البيانات إلى فترات زمنية صغيرة، والاقتراح الافتراضي في المشروع هو 5 Seconds.
+
+بالنسبة للـ Storage، الملف بيقترح SQLite أو DuckDB مع Parquet في الـ MVP، وبعد كده ممكن نستخدم Elasticsearch أو OpenSearch لو احتجنا إمكانيات بحث أكبر.
+
+وفي المرحلة دي كمان بنحاول نستنتج العلاقات بين الخدمات من الـ Logs، ودي هنتكلم عنها بشكل منفصل.
+
+### L3 – Anomaly Detection & Robust Scoring
+
+دي واحدة من أهم مراحل المشروع.
+
+بعد ما بقينا عندنا Logs منظمة وTemplates، محتاجين نعرف مين الـ Services اللي حصل عندها سلوك غير طبيعي وقت الـ Incident.
+
+المرحلة دي متقسمة إلى جزئين:
+
+L3a: Sequence Anomaly Detection باستخدام DeepLog.
+
+وL3b: Robust Statistical Scoring باستخدام Median وIQR.
+
+#### أولًا: DeepLog
+
+فكرة DeepLog إن كل Service بيكون ليها نمط طبيعي من الأحداث.
+
+مثلًا Payment Service في الظروف الطبيعية ممكن يكون عندها Sequence بالشكل ده:
+
+Request Received
+Validate Payment
+Database Query
+Payment Completed
+
+ده يعتبر Normal Sequence.
+
+لكن فجأة ممكن يحصل:
+
+Request Received
+Validate Payment
+Database Connection Failed
+Retry
+Retry
+Timeout
+
+هنا ظهر Sequence غير معتاد.
+
+DeepLog بيستخدم LSTM علشان يتعلم تسلسل الـ Log Templates الطبيعي، وبعد كده يحاول يتوقع الـ Event القادم.
+
+لو حصل Event غير متوقع، السيستم يقدر يعتبره Anomaly.
+
+لكن لازم نعرف إن DeepLog محتاج Normal Logs من فترة كان النظام فيها شغال بشكل طبيعي، علشان يتعلم منها.
+
+وكمان لازم نراعي إن التغييرات الطبيعية في النظام، زي Deployment جديد، ممكن تظهر له كأنها Anomalies.
+
+#### ثانيًا: Robust Statistical Scoring
+
+الجزء التاني بيعتمد على الإحصاء.
+
+إحنا عايزين نقارن سلوك كل Service قبل الـ Incident وأثناء الـ Incident.
+
+مثلًا Payment Service كانت بتطلع Error مرتين في الفترة الطبيعية، لكن أثناء المشكلة طلعت 400 Error.
+
+وOrder Service كانت بتطلع 3 Errors، لكن أثناء المشكلة طلعت 250.
+
+وNotification Service كانت بتطلع Error واحدة، لكن أثناء المشكلة طلعت 100.
+
+إحنا هنا محتاجين نحدد حجم التغيير اللي حصل.
+
+الملف بيقترح استخدام Median وIQR بدل Mean وStandard Deviation.
+
+Median هي القيمة الوسطى بعد ترتيب البيانات.
+
+وIQR هو الفرق بين الربع الثالث والربع الأول، وبيساعدنا نفهم انتشار البيانات من غير ما القيم الشاذة تأثر علينا بشكل كبير.
+
+بنقارن الـ Error Counts والـ Template Counts بين الـ Baseline Window والـ Incident Window.
+
+وبعد كده بنجمع النتائج دي مع DeepLog Anomalies وتوقيت أول Anomaly.
+
+الناتج بيكون Suspect Score لكل Service.
+
+مثلًا:
+
+Payment Service: 0.91
+
+Order Service: 0.78
+
+Notification Service: 0.55
+
+User Service: 0.05
+
+الأرقام دي مجرد Scores للترتيب والاشتباه، مش احتمالات مؤكدة لصحة الـ Root Cause.
+
+بعد كده بنختار Top-K Services، والاقتراح في الملف إن K تكون حوالي 5.
+
+يعني لحد هنا إحنا لسه ما حددناش السبب الحقيقي بشكل نهائي، إحنا بس حددنا الخدمات اللي تستحق التحقيق.
+
+### L4 – Diagnostic Bundle Builder
+
+دلوقتي وصلنا لمرحلة مهمة جدًا وهي L4.
+
+إحنا عندنا Logs كتير، ومش منطقي نبعت كل البيانات دي للـ LLM.
+
+لأن ده هيعمل 3 مشاكل:
+
+أول مشكلة Token Limit.
+
+تاني مشكلة Cost، لأن إرسال ملايين الـ Log Lines هيكون مكلف.
+
+تالت مشكلة Noise، لأن معظم الـ Logs ممكن تكون ملهاش علاقة بالمشكلة.
+
+علشان كده بنعمل Data Reduction.
+
+المرحلة دي بتاخد الـ Logs الخاصة بالـ Suspect Services وتعمل منها Diagnostic Bundle صغير ومركز.
+
+بتعمل إيه؟
+
+أولًا، بتستبعد INFO وDEBUG غالبًا، وتركز على ERROR وFATAL.
+
+ثانيًا، بتعمل Deduplication للـ Logs المتكررة.
+
+مثلًا لو عندنا 400 رسالة Database Connection Failed، مش محتاجين نبعتهم كلهم.
+
+ممكن نختصرهم في Record واحدة فيها:
+
+Error Template.
+
+Occurrence Count.
+
+First Occurrence.
+
+Last Occurrence.
+
+Sample Log Lines.
+
+ثالثًا، بنرتب الأحداث زمنيًا.
+
+رابعًا، لو حجم البيانات كبير، بنستخدم Sampling علشان نلتزم بالـ Token Budget.
+
+وفيه نقطة مهمة جدًا اسمها Baseline Fallback.
+
+تخيل إن Service حصل فيها Silent Failure، يعني توقفت عن العمل أو بطلت تطلع Logs.
+
+هل عدم وجود Errors معناه إن كل حاجة طبيعية؟
+
+مش بالضرورة.
+
+علشان كده لو عدد الأخطاء قليل جدًا، ممكن نضيف بعض الـ Baseline Logs علشان الـ AI يقدر يفرق بين عدم وجود أخطاء وبين عدم وجود Logs أصلًا.
+
+الناتج من المرحلة دي هو Diagnostic Bundle لكل Suspect Service.
+
+وده اللي هنقدمه للـ AI Agent علشان يبدأ التحقيق.
+
+### L5 – Agentic RCA Engine
+
+دي قلب المشروع من ناحية الـ Applied AI.
+
+إحنا دلوقتي عندنا:
+
+Suspect Services.
+
+Statistical Scores.
+
+Diagnostic Bundles.
+
+Dependency Hints.
+
+محتاجين بقى Agent يحقق في المشكلة ويراجع الأدلة ويعيد ترتيب الخدمات.
+
+الـ Agent Engine في الملف متقسم إلى 3 أجزاء أساسية، بالإضافة إلى Reflection Scorer.
+
+#### أولًا: Supervisor
+
+ده المسؤول عن إدارة عملية التحقيق.
+
+بيستقبل وصف المشكلة والـ Suspect Ranking والـ Diagnostic Bundles والـ Dependency Hints.
+
+وبعد كده بيقرر:
+
+نحقق في أنهي Service؟
+
+هل الأدلة الحالية كافية؟
+
+هل نحتاج نوسع التحقيق؟
+
+هل نوقف ونطلع التقرير؟
+
+يعني هو المسؤول عن Control Flow.
+
+#### ثانيًا: Re-ranking Controller
+
+ده المسؤول عن إعادة ترتيب الـ Suspect Services.
+
+مثلًا في البداية الإحصائيات قالت:
+
+1. Order Service.
+2. Payment Service.
+3. Notification Service.
+
+لكن بعد التحقيق، اكتشفنا إن Payment Service ظهر عندها أول Database Error، وإن Order وNotification مجرد خدمات اتأثرت بالمشكلة.
+
+بالتالي ممكن يعيد الترتيب ويخلي Payment Service في المركز الأول.
+
+كمان بيحدد هل محتاج يعمل Analyze Next ولا Finish.
+
+#### ثالثًا: Deep-Dive Log Agent
+
+ده المحقق اللي بيبحث داخل الـ Logs.
+
+عنده مجموعة Tools تساعده يفحص الأدلة بشكل أعمق.
+
+أول Tool هي File List، علشان يعرف ملفات الـ Logs المتاحة.
+
+تاني Tool هي Regex Search، علشان يبحث عن Error معين أو Pattern معين.
+
+تالت Tool هي Context Retrieval، علشان يجيب الأحداث اللي قبل وبعد Log معينة.
+
+مثلًا ممكن يبحث عن:
+
+Database connection failed
+
+في Payment Service، خلال الفترة من 10:40 إلى 10:45.
+
+وبعد كده يسترجع الـ Logs المرتبطة ويقدم ملخصًا مدعومًا بأدلة.
+
+الملف محدد حد أقصى 10 Evidence Items لكل Tool Call.
+
+والـ Investigation Loop كلها بحد أقصى 6 Iterations.
+
+وده علشان نتحكم في التكلفة والوقت ونمنع الـ Agent من الاستمرار بشكل غير محدود.
+
+#### رابعًا: Reflection Scorer
+
+هنا بنحتاج نقيّم جودة الاستنتاج اللي وصل له الـ Agent.
+
+الملف بيقترح 3 معايير:
+
+Evidence Quality: هل الأدلة قوية؟
+
+Diagnostic Completeness: هل التحقيق غطى الجوانب المهمة؟
+
+Internal Consistency: هل الاستنتاج متوافق مع الأدلة؟
+
+وبنجمع المعايير دي في Reflection Score باستخدام أوزان يتم تحديدها بالتجربة.
+
+لو Reflection Score أقل من 0.7، أو Diagnostic Completeness أقل من 0.6، بنعتبر النتيجة غير موثوقة.
+
+في الحالة دي السيستم بيعمل Escalation.
+
+يعني أولًا يوسع الـ Time Window.
+
+ثانيًا يدخل WARN Logs في التحليل.
+
+ثالثًا يوسع عدد الـ Suspect Services اللي بيحقق فيها.
+
+ولو لسه مش قادر يوصل لنتيجة موثوقة، بيطلع التقرير مع Low Confidence ويوضح الأسئلة اللي لسه محتاجة إجابة.
+
+لكن فيه نقطة لازم ناخد بالنا منها: Reflection Score مش ضمان لصحة الإجابة. علشان كده محتاجين Verification مستقلة تتأكد إن كل Evidence موجود فعلًا في الـ Logs وإن الاستنتاج مش بيتعارض مع الأدلة.
+
+#### Standard Mode وDeep Mode
+
+الملف بيقترح وضعين لتشغيل الـ Agent.
+
+Standard Mode هو الوضع الأساسي للـ MVP.
+
+بيستخدم Controller وDeep-Dive Agent مع Reflection Scoring، وتكلفته أقل نسبيًا.
+
+أما Deep Mode فهو وضع متقدم بيستخدم Tree Search، وبيجرب مجموعة Actions مختلفة ويقارن بينها.
+
+الـ Deep Mode ممكن يساعد في الحالات الصعبة، لكنه بيستهلك Calls ووقت وتكلفة أكبر.
+
+علشان كده الأفضل نبدأ بـ Standard Mode ونعتبر Deep Mode إضافة مستقبلية لو النتائج والوقت سمحوا.
+
+### L6 – Report Generator
+
+بعد ما الـ Agent يخلص التحقيق، بنوصل للمرحلة الأخيرة.
+
+هنا بنجمع كل النتائج ونطلع Incident Report.
+
+التقرير بيحتوي على:
+
+1. Ranked Root Cause Services.
+2. Confidence Scores.
+3. Root Cause Category.
+4. Supporting Evidence.
+5. Incident Narrative.
+6. Mitigation Suggestions.
+
+مثلًا التقرير ممكن يقول:
+
+إن Payment Service واجهت Database Connection Pool Exhaustion في الساعة 10:41:02.
+
+وده أدى إلى Timeout في Order Service، وبعدها حصلت مشكلة في Notification Service.
+
+ويعرض الـ Log Lines اللي بتدعم الاستنتاج ده.
+
+وبعدها يقترح إجراءات زي مراجعة Database Connection Pool، ومراجعة Retry Policies، وفحص Database Connections.
+
+كده المستخدم مش محتاج يقرأ آلاف الـ Logs بنفسه، لكنه عنده تقرير منظم يقدر يبدأ منه التحقيق وحل المشكلة.
+
+---
+
+### 4. Dependency Hints – إزاي بنعرف العلاقة بين الخدمات؟
+
+فيه تحدي مهم في Rootlens.
+
+إحنا مش بنستخدم Distributed Traces، وبالتالي مش عندنا Call Graph جاهز يوضح كل Service بتستدعي مين.
+
+الملف بيقترح إننا نستنتج علاقات تقريبية من الـ Logs نفسها.
+
+وده بيتم بثلاث طرق.
+
+الطريقة الأولى: Shared Identifiers.
+
+لو نفس Trace ID أو Request ID ظهر في Logs بتاعة Service A وبعدها Service B، نقدر نربط الأحداث ببعض.
+
+الطريقة التانية: Message Mentions.
+
+مثلًا لو Service كتبت:
+
+Connection refused to payment-service:8080
+
+ده بيدينا Hint إن الخدمة اللي كتبت الـ Log كانت بتحاول تتواصل مع Payment Service.
+
+الطريقة التالتة: Optional Topology.
+
+المستخدم ممكن يرفع ملف فيه معلومات عن الخدمات والعلاقات بينها، أو Docker Compose أو Kubernetes Service List.
+
+لكن لازم نوضح إن الـ Dependency Graph الناتج ده Soft Graph، يعني مجرد مؤشر مساعد، مش إثبات إن خدمة معينة هي السبب.
+
+وعلشان كده الـ Topology مش شرط أساسي لاستخدام Rootlens.
+
+---
+
+### 5. Data Pipeline – رحلة البيانات بالكامل
+
+لو عايزين نلخص كل اللي فات في رحلة واحدة، فالـ Data Pipeline بتاعتنا بتمشي بالشكل ده:
+
+Stage 1: Collect.
+
+بنستقبل الـ Log Files ونحدد Incident Window والـ Baseline Window.
+
+Stage 2: Normalize.
+
+بنوحد الـ Timestamps والـ Severity والـ Metadata ونجمع الـ Stack Traces.
+
+Stage 3: Parse.
+
+بنستخدم Drain3 لاستخراج الـ Log Templates والـ Parameters، وبنعمل Time Buckets.
+
+Stage 4: Detect.
+
+بنستخدم DeepLog لاكتشاف Sequence Anomalies، وبنستخدم Median وIQR لاكتشاف التغيرات الإحصائية.
+
+Stage 5: Seed.
+
+بنحسب Suspect Scores ونختار Top-K Services.
+
+Stage 6: Abstract.
+
+بنختصر الـ Logs ونعمل Diagnostic Bundles لكل Service مشتبه فيها.
+
+Stage 7: Investigate.
+
+الـ AI Agent يبدأ التحقيق باستخدام Tools ويجمع الأدلة ويعيد ترتيب الخدمات.
+
+Stage 8: Report.
+
+بنطلع التقرير النهائي بصيغة JSON وHuman-readable Report.
+
+الميزة في التصميم ده إن كل Stage ليها Input وOutput واضحين، وبالتالي نقدر نختبر كل مرحلة بشكل مستقل.
+
+---
+
+### 6. Technology Stack – هنستخدم إيه في التنفيذ؟
+
+الملف بيقترح استخدام Python باعتبارها اللغة الأساسية للمشروع.
+
+وبالنسبة للـ Agent Orchestration، ممكن نستخدم LangGraph أو Custom State Machine.
+
+بالنسبة للـ Log Parsing، هنستخدم Drain3.
+
+بالنسبة للـ Anomaly Detection، هنستخدم PyTorch علشان ننفذ DeepLog باستخدام LSTM.
+
+بالنسبة للتحليل الإحصائي، هنستخدم NumPy وPandas وSciPy.
+
+بالنسبة للـ Storage، هنبدأ بـ SQLite أو DuckDB مع Parquet.
+
+بالنسبة للـ LLM، هنستخدم API Model من خلال Interface موحدة، علشان نقدر نغير الموديل ونقارن التكلفة والأداء.
+
+وبالنسبة للـ Backend API والواجهة، الملف بيقترح FastAPI مع Simple Web Dashboard.
+
+---
+
+### 7. Evaluation – إزاي هنعرف إن المشروع ناجح؟
+
+دي نقطة مهمة جدًا.
+
+إحنا مش عايزين نعمل Demo شكله حلو وخلاص.
+
+إحنا محتاجين نثبت إن Rootlens فعلًا بيقدر يحدد الـ Root Cause بشكل أفضل من الطرق البسيطة.
+
+الملف بيقترح استخدام Datasets زي:
+
+RCAEval.
+
+TrainTicket.
+
+Sock Shop.
+
+Online Boutique.
+
+OpenRCA.
+
+لكن لازم في البداية نراجع هل الـ Fault Cases دي فيها Logs مناسبة فعلًا وهل عندنا Ground Truth نقدر نقارن بيه.
+
+بالنسبة لمقاييس التقييم، هنستخدم:
+
+AC@1: هل أول نتيجة هي الـ Root Cause الحقيقية؟
+
+AC@3: هل الـ Root Cause موجودة ضمن أول 3 نتائج؟
+
+AC@5: هل موجودة ضمن أول 5 نتائج؟
+
+Avg@5: مقياس متوسط الأداء عبر أول خمس نتائج، وفقًا لتعريف الـ Benchmark.
+
+Pass@k: هل الحل الصحيح ظهر ضمن أول K محاولات، في الحالات اللي الـ Dataset بتدعم فيها المقياس ده؟
+
+كمان هنقيم جودة التقرير باستخدام SURE-Score، وده بيشوف جودة التفسير من حيث Causal Soundness وActionability وIncident Specificity وClarity.
+
+وهنقيس كمان:
+
+LLM Calls.
+
+USD Cost.
+
+End-to-end Latency.
+
+Seeding Latency.
+
+وفيه حاجة مهمة اسمها Baselines.
+
+هنقارن Rootlens بأربع طرق:
+
+أولًا Random Ranking.
+
+ثانيًا Error Count Ranking.
+
+ثالثًا BARO-style Median/IQR بدون Agent.
+
+رابعًا Single ReAct Agent بيحلل Raw Logs.
+
+وبعد كده نقارنهم بالـ Full Rootlens.
+
+كمان هنعمل Ablation Studies.
+
+يعني نجرب نشيل Component من النظام ونشوف الأداء بيتغير إزاي.
+
+مثلًا نشيل DeepLog، أو نشيل Drain، أو نشيل Reflection، أو نشيل Dependency Hints.
+
+بالطريقة دي نقدر نعرف كل Component بيضيف قيمة حقيقية ولا مجرد تعقيد إضافي.
+
+---
+
+### 8. Implementation Plan – خطة التنفيذ
+
+الملف مقترح فيه خطة تنفيذ 14 أسبوع.
+
+الأسبوع الأول والثاني:
+
+Setup وDataset Audit.
+
+هنجهز Repository، وننزل الـ Datasets، ونتأكد إن الـ Logs متاحة، ونبدأ نعمل Baselines بسيطة.
+
+الأسبوع الثالث والرابع:
+
+تنفيذ L1 وL2.
+
+يعني Normalization وDrain Parsing وLog Store.
+
+الأسبوع الخامس والسادس:
+
+تنفيذ L3.
+
+يعني Median/IQR وDeepLog وSuspect Ranking.
+
+الأسبوع السابع والثامن:
+
+تنفيذ L4.
+
+يعني Diagnostic Bundle Builder وToken Budgeting، وبعدها نبني Baseline ReAct Agent.
+
+الأسبوع التاسع والعاشر:
+
+تنفيذ L5.
+
+يعني Controller وDeep-Dive Agent وReflection Scoring وEscalation Rules.
+
+الأسبوع الحادي عشر:
+
+تنفيذ L6 والـ Interface.
+
+يعني FastAPI وDashboard وعرض الـ Evidence.
+
+الأسبوع الثاني عشر والثالث عشر:
+
+Full Evaluation.
+
+هنعمل Baselines وAblation Studies وRobustness Testing ونطلع النتائج.
+
+الأسبوع الرابع عشر:
+
+Wrap-up.
+
+هنجهز Documentation والـ Thesis والـ Presentation والـ Demo Video ونراجع الكود.
+
+أما Deep Mode وأي Experiments إضافية، فهي Stretch Goals، ومش هنبدأ فيها إلا لو المراحل الأساسية خلصت في موعدها.
+
+---
+
+### 9. Feasibility – هل المشروع قابل للتنفيذ؟
+
+من وجهة نظري، المشروع قابل للتنفيذ خلال 14 أسبوع، لكن بشرط مهم جدًا: نتحكم في الـ Scope.
+
+لازم نفرق بين ثلاثة أهداف.
+
+أول هدف هو إننا نعمل MVP شغال من البداية للنهاية، وده واقعي.
+
+تاني هدف إننا نعمل نظام بحثي فيه Statistical Analysis وDeepLog وAgentic Investigation، وده ممكن لكنه محتاج مجهود كبير.
+
+تالت هدف إننا نعمل Production-grade Incident Management Platform تنافس أنظمة الشركات الكبيرة، وده مش هدف واقعي خلال مدة مشروع التخرج.
+
+أكبر مخاطرة عندنا مش بناء الـ LLM Agent.
+
+أكبر مخاطرة هي إن الـ Logs وحدها ممكن متكونش كافية لتحديد السبب الحقيقي.
+
+ممكن المشكلة تكون في Infrastructure أو Database، لكن مفيش Log واضح عنها.
+
+وممكن Service تكون متأثرة بالمشكلة وتطلع Errors أكتر من الـ Service اللي بدأت المشكلة نفسها.
+
+كمان DeepLog محتاج Normal-period Data، والـ Dataset ممكن تكون ناقصة أو مختلفة عن اللي متوقعينه.
+
+وفيه مخاطر تانية زي اختلاف الـ Log Formats، والـ LLM Hallucinations، وتكلفة الـ API Calls.
+
+علشان كده لازم نبدأ بالـ Dataset Audit، ونبني Baselines قبل أي تعقيد إضافي.
+
+---
+
+### 10. Architecture Improvements – إيه اللي محتاج نطوره؟
+
+فيه شوية تحسينات أنا شايف إنها مهمة.
+
+أولًا: Evidence Verification.
+
+كل استنتاج لازم يكون مربوط بـ Log Line حقيقية موجودة فعلًا، ولازم نتحقق من Timestamp وService وContent.
+
+ثانيًا: Confidence Calibration.
+
+مينفعش نتعامل مع Reflection Score باعتباره احتمال مؤكد إن النتيجة صحيحة.
+
+محتاجين نختبر درجات الثقة ونشوف علاقتها بالنتائج الفعلية.
+
+ثالثًا: Async Processing.
+
+لأن الـ Logs ممكن تكون كبيرة، فالأفضل إن تحليل الـ Incident يتم كـ Background Job، والمستخدم يقدر يتابع حالة التحليل.
+
+رابعًا: Job Status Tracking.
+
+نحتاج نعرف الـ Incident وصل لأي Stage، وهل التحليل شغال أو فشل أو خلص.
+
+خامسًا: Security.
+
+الـ Logs ممكن تحتوي على API Keys أو Tokens أو Personal Data، فلازم نعمل Redaction للمعلومات الحساسة، ونعزل بيانات المستخدمين عن بعض.
+
+وأخيرًا، أنا أرشح إن Rootlens نفسه يتبني كـ Modular Monolith، مش Microservices.
+
+يعني عندنا Modules منفصلة منطقيًا:
+
+API Module.
+
+Ingestion Module.
+
+Normalization Module.
+
+Parsing Module.
+
+Detection Module.
+
+Diagnostic Module.
+
+Agent Module.
+
+Reporting Module.
+
+Evaluation Module.
+
+كل Module مسؤولة عن حاجة واضحة، لكن كلهم داخل تطبيق واحد.
+
+وده هيقلل الـ Infrastructure Complexity ويسهل التطوير والاختبار والـ Deployment.
+
+---
+
+### 11. Final Conclusion – الخلاصة
+
+في النهاية، Rootlens هو نظام هدفه أتمتة عملية Root Cause Analysis في أنظمة Microservices باستخدام الـ Logs فقط.
+
+هو بيبدأ باستقبال الـ Logs وتوحيدها، وبعد كده بيعمل Parsing ويستخرج Templates، ثم يستخدم Statistical Analysis وDeepLog علشان يحدد الخدمات المشتبه فيها.
+
+بعد كده بيختصر البيانات في Diagnostic Bundles، ويدخل الـ LLM Agent علشان يحقق في الأدلة ويعيد ترتيب الـ Suspects.
+
+وفي النهاية بيطلع تقرير فيه Root Cause محتملة، وConfidence Score، والأدلة اللي بتدعم النتيجة، وتسلسل المشكلة، والحلول المقترحة.
+
+أهم نقطة في المشروع إننا مش بنحاول نعمل AI Chatbot يقرأ Logs وخلاص.
+
+إحنا بنبني Engineering Pipeline تجمع بين:
+
+Software Engineering.
+
+Data Processing.
+
+Statistical Anomaly Detection.
+
+Machine Learning.
+
+Applied AI.
+
+Agentic Workflows.
+
+System Evaluation.
+
+وده اللي بيدي المشروع قيمته.
+
+لكن نجاحه الحقيقي مش إن الـ Agent يطلع كلام مقنع، نجاحه إننا نثبت بالتجارب إن النظام قادر يحدد الـ Root Cause بشكل أفضل من الـ Baselines، وإن كل استنتاجاته مدعومة بأدلة حقيقية.
+
+وده في رأيي هو الهدف الأساسي اللي لازم نركز عليه أثناء تنفيذ Rootlens.  ده سكريبت ومعاك المصدر عايزك تعمل فيديو تشرح فيه ال PDF  وقولي السكريبت ده لو حاجه ناقصه قولها ف الفيديو برضو
