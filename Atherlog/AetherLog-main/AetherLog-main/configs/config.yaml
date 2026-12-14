@@ -1,0 +1,79 @@
+# ----- General -----
+project_name: AetherLog-RootLens-Pilot
+random_seed: 42
+log_level: INFO
+output_dir: outputs/
+
+# ----- Dataset Config (RCAEval RE2) -----
+dataset:
+  name: RCAEval-RE2
+  path: ../../../data
+  systems:
+    - re2ob
+    - re2ss
+    - re2tt
+  fault_types:
+    - cpu
+    - delay
+    - disk
+    - loss
+    - mem
+    - socket
+  train_cases_per_system: 6        # 6 fault types x 3 systems = 18 offline KG cases (3 per fault type)
+  pilot_test_cases_per_system: 5   # 5 cases x 3 systems = 15 held-out pilot test cases
+  max_digest_lines: 35
+  max_digest_chars: 5000
+
+# ----- Entity Extraction -----
+entity_extraction:
+  method: llm_cot                  # llm_zero_shot | llm_few_shot | llm_cot
+  language: en
+  min_entity_len: 2
+
+# ----- Entity Embedding (Zero-Download TF-IDF) -----
+embedding:
+  method: tfidf
+  word_ngram_range: [1, 2]
+  char_ngram_range: [3, 5]
+  max_features: 8000
+  save_path: outputs/tfidf_embedder.pkl
+
+# ----- Clustering & Alignment -----
+alignment:
+  clustering_method: dbscan        # per AetherLog paper (Section III-A3)
+  eps: 0.55                        # cosine distance neighborhood radius
+  min_samples: 2                   # MinPts for compact pilot KG
+  normalize_names: true
+  output_mapping: outputs/entity_alignment.json
+
+# ----- Knowledge Graph -----
+knowledge_graph:
+  kg_json_file: outputs/kg.json
+  kg_output_file: outputs/kg.edgelist
+  entity_vectors_file: outputs/kg_entity_vectors.npz
+
+# ----- LLM Config (Gemini API) -----
+llm:
+  provider: gemini
+  model: gemini-2.5-flash
+  api_key_env: GEMINI_API_KEY
+  temperature: 0.2
+  max_output_tokens: 2048
+  thinking_budget: 0               # Keep reasoning explicit in CoT JSON output for speed & cost control
+  timeout_s: 60
+  max_retries: 4
+
+# ----- Entity Recall -----
+entity_recall:
+  top_k: 3                         # Optimal K=3 from AetherLog paper (Section IV-E5)
+  similarity_metric: cosine
+  recall_output_file: outputs/recall_results.jsonl
+
+# ----- RCA Inference & Evaluation -----
+rca_prompt:
+  use_entity_guided_prompt: true
+  prompt_strategy: cot
+
+evaluation:
+  output_file: outputs/eval_metrics.json
+  report_file: outputs/pilot_report.md
