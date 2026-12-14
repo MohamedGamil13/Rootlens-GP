@@ -18,7 +18,8 @@ from configs.config_parser import load_config
 CASE_RE = re.compile(r'^(re2(?:ob|ss|tt))_(.+?)_(cpu|delay|disk|loss|mem|socket)_(\d+)$')
 ERR_RE = re.compile(
     r'\b(?:error|exception|fail|failed|failure|timeout|timed out|refused|denied|'
-    r'unavailable|panic|fatal|crash|oom|killed|abort|throttled|warn|warning|5\d\d|4\d\d)\b',
+    r'unavailable|panic|fatal|crash|oom|killed|abort|throttled|warn|warning)\b'
+    r'|(?:HTTP/1\.[01]"\s+|status[=:\s]+)[45]\d{2}\b',
     re.I,
 )
 CONT_RE = re.compile(r'^(?:\s+at\s+|\t|Caused by:|Suppressed:|\.\.\.\s+\d+\s+more)')
