@@ -1,0 +1,7 @@
+outputs/*.pkl
+outputs/*.npz
+outputs/*.edgelist
+outputs/*.json
+outputs/*.jsonl
+__pycache__/
+*.pyc
