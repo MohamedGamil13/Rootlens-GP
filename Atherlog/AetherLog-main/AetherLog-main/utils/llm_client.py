@@ -40,7 +40,11 @@ class GeminiClient:
         self.usage_log = []
 
     def generate(self, prompt: str, expect_json: bool = True, stage: str = 'unknown'):
-        url = f'{self.BASE_URL}/{self.model}:generateContent?key={self.api_key}'
+        url = f'{self.BASE_URL}/{self.model}:generateContent'
+        headers = {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': self.api_key,
+        }
         gen_cfg = {
             'temperature': self.temperature,
             'maxOutputTokens': self.max_output_tokens,
@@ -59,7 +63,7 @@ class GeminiClient:
         for attempt in range(self.max_retries + 1):
             t0 = time.perf_counter()
             try:
-                resp = requests.post(url, json=payload, timeout=self.timeout_s)
+                resp = requests.post(url, headers=headers, json=payload, timeout=self.timeout_s)
                 latency = time.perf_counter() - t0
                 if resp.status_code in (429, 500, 502, 503, 504):
                     wait = min(2 ** attempt * 1.5, 20.0)
