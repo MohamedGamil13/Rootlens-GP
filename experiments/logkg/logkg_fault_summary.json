@@ -1,0 +1,14 @@
+{
+  "n_cases_full": 243,
+  "n_cases_sample": 18,
+  "embedding_size": 48,
+  "idf_threshold": 0.4,
+  "total_folds": 84,
+  "optics_labeled_folds": 84,
+  "fallback_rf_folds": 0,
+  "native_fault_accuracy": 0.1687,
+  "native_fault_macro_f1": 0.1463,
+  "total_runtime_sec": 998.36,
+  "llm_calls": 0,
+  "api_cost_usd": 0.0
+}
