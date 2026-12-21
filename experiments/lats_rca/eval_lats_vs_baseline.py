@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pandas as pd
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 EVAL_DIR = Path(__file__).resolve().parent
 DEFAULT_LATS_CSV = EVAL_DIR / "lats_per_case.csv"
-DEFAULT_FEAS_CSV = REPO_ROOT / "data" / "feas_cases.csv"
+DEFAULT_FEAS_CSV = REPO_ROOT / "experiments" / "feasibility_and_baselines" / "feas_cases.csv"
 DEFAULT_MERGED_CSV = EVAL_DIR / "lats_eval_merged.csv"
 DEFAULT_REPORT_TXT = EVAL_DIR / "lats_report.txt"
 

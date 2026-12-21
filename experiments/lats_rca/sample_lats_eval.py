@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pandas as pd
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_INPUT = REPO_ROOT / "data" / "feas_cases.csv"
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_INPUT = REPO_ROOT / "experiments" / "feasibility_and_baselines" / "feas_cases.csv"
 DEFAULT_OUTPUT = Path(__file__).resolve().parent / "lats_eval_sample.csv"
 
 # Target quota per (system, tier) = 18 cases total:

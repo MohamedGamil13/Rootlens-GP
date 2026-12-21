@@ -1,0 +1,298 @@
+
+==========================================================================================
+0. SETUP
+==========================================================================================
+cases=269  services/case (mean)=21.8  window W=3.0 min (scans first 6 min after injection)
+root-set per system (the only services that are ever the answer): re2ob=5; re2ss=5; re2tt=5
+cases with a complete placebo (null) window: 268/269;  with a real window: 268/269
+flag thresholds = max(null 0.99-quantile per system, floor):
+   re2ob: vol>2.58  err>0.50  nov>1331.00
+   re2ss: vol>2.58  err>13.17  nov>1816.00
+   re2tt: vol>1.99  err>1.33  nov>193.55
+
+==========================================================================================
+1. FEASIBILITY TIERS  (what kind of evidence does each case offer?)
+==========================================================================================
+A: root has no logs | B: nothing flagged anywhere | C: root silent, OTHER services flagged (needs propagation)
+D: root flagged but others too (needs ranking) | E: root flagged alone (easy) | X: window too short
+
+counts:
+tier    A_root_has_no_logs  B_silent_nothing_flagged  C_root_silent_others_flagged  D_root_flagged_among_others  E_root_flagged_alone
+system                                                                                                                               
+re2ob                   17                        59                             8                            6                     0
+re2ss                    0                        63                            21                            6                     0
+re2tt                    9                        42                            24                            8                     6
+ALL                     26                       164                            53                           20                     6
+
+% of cases:
+tier    A_root_has_no_logs  B_silent_nothing_flagged  C_root_silent_others_flagged  D_root_flagged_among_others  E_root_flagged_alone
+system                                                                                                                               
+re2ob                 18.9                      65.6                           8.9                          6.7                   0.0
+re2ss                  0.0                      70.0                          23.3                          6.7                   0.0
+re2tt                 10.1                      47.2                          27.0                          9.0                   6.7
+ALL                    9.7                      61.0                          19.7                          7.4                   2.2
+
+Own-signal rate (root flagged) among cases where root HAS logs, by system x fault:
+                n  root_flagged  others_flagged
+system fault                                   
+re2ob  cpu     12          0.00            0.17
+       delay   10          0.00            0.00
+       disk    12          0.00            0.00
+       loss    15          0.40            0.80
+       mem     12          0.00            0.17
+       socket  12          0.00            0.00
+re2ss  cpu     15          0.00            0.33
+       delay   15          0.00            0.27
+       disk    15          0.13            1.20
+       loss    15          0.27            1.53
+       mem     15          0.00            0.40
+       socket  15          0.00            0.13
+re2tt  cpu     13          0.23            0.69
+       delay   14          0.29            1.29
+       disk    12          0.00            0.33
+       loss    13          0.31            1.08
+       mem     14          0.14            1.29
+       socket  14          0.07            0.36
+
+==========================================================================================
+2. NOISE CHECK  (is a flag evidence, or just normal fluctuation?)
+==========================================================================================
+        cases  services  naive_noisy_no_fault  expected_false_flags  real_flags
+system                                                                         
+re2ob      90     10.02                  2.84                  0.30        0.29
+re2ss      90     10.84                  7.17                  0.32        0.71
+re2tt      88     44.84                  5.90                  1.33        1.00
+naive_noisy_no_fault : services that pass ONLY the absolute floors in a fault-free window (uncalibrated rule)
+expected_false_flags : approx. false flags/case after calibration (services x 3 features x (1-quantile))
+real_flags           : services flagged after the injection
+-> if real_flags is not clearly above expected_false_flags, flags are mostly noise.
+
+==========================================================================================
+3. RANKING THE TRUE ROOT AMONG ALL SERVICES (matched cases only = root has logs)
+==========================================================================================
+random = chance; prior_rootset = 'I know the 5 possible roots, pick one' (the REAL baseline);
+raw_* = no placebo; adj_* = placebo-adjusted; learned_* = ML on service-agnostic features
+(cv = grouped CV so repetitions never straddle train/test; loso = train on 2 systems, test on the 3rd)
+
+[re2ob] cases=73
+                            n  top1  top3    mrr
+method                                          
+random                     73  10.0  29.9  0.292
+prior_rootset              73  24.7  74.2  0.517
+raw_err                    73  10.0  38.0  0.321
+raw_vol                    73   4.1  32.9  0.293
+raw_nov                    73  24.7  44.2  0.400
+raw_combined               73  12.3  31.5  0.346
+adj_err                    73  10.0  38.0  0.321
+adj_vol                    73  16.4  43.8  0.368
+adj_nov                    73  13.2  32.7  0.313
+adj_combined               73   6.8  38.4  0.288
+flag_guess                 73  12.0  34.7  0.319
+flag_earliest              73  12.9  34.7  0.325
+learned_lr_cv              73  31.5  53.4  0.456
+learned_lr_loso            73  30.1  49.3  0.443
+learned_gb_cv              73  24.7  74.0  0.504
+learned_gb_loso            73  24.7  35.6  0.376
+oracle_best_of_heuristics  73  47.5  81.6  0.634
+
+[re2ss] cases=90
+                            n  top1  top3    mrr
+method                                          
+random                     90   9.3  27.8  0.278
+prior_rootset              90  20.0  60.0  0.457
+raw_err                    90   5.6  32.5  0.269
+raw_vol                    90   3.3  24.4  0.232
+raw_nov                    90  20.0  40.0  0.382
+raw_combined               90  10.0  24.4  0.294
+adj_err                    90   7.2  34.9  0.288
+adj_vol                    90   5.6  23.3  0.254
+adj_nov                    90  13.1  27.5  0.287
+adj_combined               90   2.2  20.0  0.220
+flag_guess                 90   8.1  27.7  0.272
+flag_earliest              90  10.7  29.3  0.290
+learned_lr_cv              90  12.2  38.9  0.349
+learned_lr_loso            90  14.4  38.9  0.357
+learned_gb_cv              90  20.0  60.0  0.453
+learned_gb_loso            90  14.4  41.1  0.352
+oracle_best_of_heuristics  90  41.2  82.5  0.599
+
+[re2tt] cases=80
+                            n  top1  top3    mrr
+method                                          
+random                     80   2.2   6.7  0.098
+prior_rootset              80  24.1  72.4  0.510
+raw_err                    80   7.0  14.6  0.155
+raw_vol                    80   8.1  13.1  0.172
+raw_nov                    80  21.2  31.6  0.315
+raw_combined               80  13.8  33.1  0.297
+adj_err                    80   7.5  15.1  0.160
+adj_vol                    80   9.4  15.0  0.196
+adj_nov                    80   1.4  22.0  0.164
+adj_combined               80  10.6  18.8  0.212
+flag_guess                 80  12.0  20.3  0.206
+flag_earliest              80  10.6  20.9  0.203
+learned_lr_cv              80  15.0  38.8  0.338
+learned_lr_loso            80   5.0  26.2  0.222
+learned_gb_cv              80  28.7  58.8  0.490
+learned_gb_loso            80   3.8   5.0  0.118
+oracle_best_of_heuristics  80  36.9  58.6  0.506
+
+[ALL SYSTEMS, with bootstrap CI on Top-1]
+                             n  top1  top3    mrr top1_95CI
+method                                                     
+random                     243   7.2  21.5  0.223     [7,8]
+prior_rootset              243  22.8  68.3  0.492   [22,23]
+raw_err                    243   7.4  28.2  0.247    [5,10]
+raw_vol                    243   5.1  23.3  0.230     [2,8]
+raw_nov                    243  21.8  38.5  0.365   [17,27]
+raw_combined               243  11.9  29.4  0.311    [8,16]
+adj_err                    243   8.1  29.3  0.256    [6,10]
+adj_vol                    243  10.1  26.7  0.269    [7,14]
+adj_nov                    243   9.3  27.2  0.254    [6,13]
+adj_combined               243   6.4  25.1  0.238    [3,10]
+flag_guess                 243  10.6  27.4  0.265    [8,13]
+flag_earliest              243  11.3  28.2  0.272    [9,14]
+learned_lr_cv              243  18.9  43.2  0.377   [14,24]
+learned_lr_loso            243  16.0  37.9  0.338   [12,21]
+learned_gb_cv              243  24.3  63.8  0.480   [19,30]
+learned_gb_loso            243  14.0  27.6  0.282   [10,19]
+oracle_best_of_heuristics  243  41.7  74.4  0.579   [36,47]
+
+==========================================================================================
+4. SAME, BUT RANKING ONLY AMONG THE ROOT-SET SERVICES (prior becomes the chance level)
+==========================================================================================
+
+[re2ob] cases=73
+                            n  top1   top3    mrr
+method                                           
+random                     73  24.7   74.2  0.517
+prior_rootset              73  24.7   74.2  0.517
+raw_err                    73  31.2   78.0  0.564
+raw_vol                    73  30.1   75.3  0.564
+raw_nov                    73  24.7   79.5  0.538
+raw_combined               73  28.8   82.2  0.549
+adj_err                    73  31.2   78.0  0.564
+adj_vol                    73  32.9   82.2  0.592
+adj_nov                    73  26.0   71.2  0.523
+adj_combined               73  28.8   74.0  0.537
+flag_guess                 73  29.0   76.4  0.547
+flag_earliest              73  27.7   76.4  0.540
+learned_lr_cv              73  31.5   78.1  0.562
+learned_lr_loso            73  31.5   78.1  0.562
+learned_gb_cv              73  24.7   82.2  0.533
+learned_gb_loso            73  24.7   76.7  0.529
+oracle_best_of_heuristics  73  78.2  100.0  0.869
+
+[re2ss] cases=90
+                            n  top1  top3    mrr
+method                                          
+random                     90  20.0  60.0  0.457
+prior_rootset              90  20.0  60.0  0.457
+raw_err                    90  24.4  64.4  0.495
+raw_vol                    90  25.6  60.0  0.495
+raw_nov                    90  20.0  58.9  0.456
+raw_combined               90  22.2  63.3  0.481
+adj_err                    90  24.5  64.6  0.496
+adj_vol                    90  16.7  55.6  0.433
+adj_nov                    90  20.6  52.2  0.442
+adj_combined               90  17.8  52.2  0.430
+flag_guess                 90  19.4  61.1  0.457
+flag_earliest              90  20.7  61.1  0.464
+learned_lr_cv              90  26.7  66.7  0.508
+learned_lr_loso            90  23.3  66.7  0.489
+learned_gb_cv              90  20.0  63.3  0.462
+learned_gb_loso            90  24.4  65.6  0.489
+oracle_best_of_heuristics  90  65.5  99.6  0.782
+
+[re2tt] cases=80
+                            n  top1   top3    mrr
+method                                           
+random                     80  24.1   72.4  0.510
+prior_rootset              80  24.1   72.4  0.510
+raw_err                    80  28.9   74.9  0.544
+raw_vol                    80  33.8   77.5  0.583
+raw_nov                    80  21.2   81.2  0.492
+raw_combined               80  26.2   80.0  0.542
+adj_err                    80  28.9   74.8  0.544
+adj_vol                    80  33.8   75.0  0.576
+adj_nov                    80  31.0   77.5  0.572
+adj_combined               80  38.8   76.2  0.596
+flag_guess                 80  31.4   76.8  0.562
+flag_earliest              80  28.8   77.1  0.551
+learned_lr_cv              80  36.2   76.2  0.587
+learned_lr_loso            80  25.0   76.2  0.533
+learned_gb_cv              80  31.2   76.2  0.557
+learned_gb_loso            80  40.0   78.8  0.615
+oracle_best_of_heuristics  80  83.6  100.0  0.900
+
+==========================================================================================
+5. WHERE DO THE METHODS WORK?  Top-1 / Top-3 by tier (all services, root has logs)
+==========================================================================================
+Top-1 %:
+method                        prior_rootset  adj_combined  flag_earliest  learned_gb_loso  oracle_best_of_heuristics    n
+tier                                                                                                                     
+B_silent_nothing_flagged               23.0           3.4            7.8             14.0                       40.1  164
+C_root_silent_others_flagged           22.6           0.0            0.0             11.3                       24.1   53
+D_root_flagged_among_others            21.5          35.0           43.8             25.0                       84.1   20
+E_root_flagged_alone                   22.5          50.0          100.0              0.0                      100.0    6
+
+Top-3 %:
+method                        prior_rootset  adj_combined  flag_earliest  learned_gb_loso  oracle_best_of_heuristics    n
+tier                                                                                                                     
+B_silent_nothing_flagged               69.0          23.2           23.3             26.8                       72.4  164
+C_root_silent_others_flagged           67.9          13.2           11.5             18.9                       68.8   53
+D_root_flagged_among_others            64.5          60.0           91.2             65.0                       97.5   20
+E_root_flagged_alone                   67.5          66.7          100.0              0.0                      100.0    6
+
+==========================================================================================
+6. HOW HIGH CAN LOGS-ONLY GO?  (Top-1 / Top-3 over ALL cases, unmatched counted as misses)
+==========================================================================================
+level                                           Top-1 ceiling %  95% CI           note
+A  hard ceiling: root has logs                             90.3  [86.2,93.3]    no method can use the root's own logs below this
+B  detectable: root flagged (conservative ref.)              9.7  [ 6.7,13.8]    methods can exceed it via sub-threshold signal
+C  any service flagged                                     29.4  [24.2,35.1]    usable only with propagation/topology knowledge
+
+achieved (all cases)                            Top-1 %  Top-3 %
+prior_rootset                                      20.6     61.7
+raw_err                                             6.7     25.5
+raw_vol                                             4.6     21.0
+raw_nov                                            19.7     34.8
+raw_combined                                       10.8     26.6
+adj_err                                             7.4     26.5
+adj_vol                                             9.1     24.2
+adj_nov                                             8.4     24.6
+adj_combined                                        5.8     22.7
+flag_guess                                          9.5     24.7
+flag_earliest                                      10.2     25.5
+learned_lr_cv                                      17.1     39.0
+learned_lr_loso                                    14.5     34.2
+learned_gb_cv                                      21.9     57.6
+learned_gb_loso                                    12.6     24.9
+oracle_best_of_heuristics                          37.7     67.2
+
+==========================================================================================
+7. AUTO-GENERATED VERDICT (numbers above, not opinions)
+==========================================================================================
+STRENGTHS:
+  + Root service has its own logs in 90% of cases (10% have none).
+WEAKNESSES:
+  - The root's own logs change clearly beyond normal noise in only 10% of cases -> in the other 90% the root's own logs give weak or no evidence.
+  - re2ob: root flagged in 7% of cases.
+  - re2ss: root flagged in 7% of cases.
+  - re2tt: root flagged in 16% of cases.
+  - 20% of cases: root silent but other services show symptoms -> only propagation reasoning (dependency knowledge) can solve them.
+  - 61% of cases: nothing flagged anywhere -> the correct answer is 'logs insufficient'.
+  - Flags per case: 0.7 after the fault vs ~0.6 expected by chance -> signal is weak against noise.
+  - Best heuristic (raw_nov) = 19.7% (CI 15-25); prior = 20.6% -> not statistically better than guessing among the 5 possible roots.
+  - Learned ranker on unseen systems (learned_lr_loso): 14.5% (-6.1 pts vs prior).
+
+MAXIMUM ACCURACY SUMMARY (Top-1, all cases):
+  chance among the 5 possible roots (prior)    :  20.6%
+  best simple heuristic                        :  19.7%   (raw_nov)
+  best learned, tested on an unseen system     :  14.5%   (learned_lr_loso)
+  best learned, grouped CV (same systems)      :  21.9%   (learned_gb_cv)
+  root detectable at chosen sensitivity        :   9.7%   (conservative reference)
+  oracle best-of-heuristics (optimistic)       :  37.7%   (upper bound for these features)
+  hard ceiling (root has logs)                 :  90.3%   (absolute)
+  => realistic logs-only Top-1 range           : 14% - 38%
+     Going above it needs NEW information (service topology, traces, metrics), not better log statistics.

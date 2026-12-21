@@ -38,23 +38,28 @@ Modern microservice architectures introduce severe operational complexity. When 
 ## Repository Structure
 
 ```text
-rootlens/
-├── .github/workflows/       # GitHub Actions CI/CD pipelines
-├── backend/                  # FastAPI backend application & RCA engine
-│   ├── app/
-│   │   ├── api/v1/           # REST API routes (Auth, Datasets, Incidents, Runs, Eval)
-│   │   ├── core/             # Security, JWT, DB session & Pydantic config
-│   │   ├── db/               # SQLAlchemy models & Alembic migrations
-│   │   ├── engine/           # Loaders, Analytics, NetworkX Graph, LLM & Validator
-│   │   └── main.py           # FastAPI entrypoint
-│   ├── tests/                # Unit, API, and Role-Based Access tests
-│   └── Dockerfile
-├── frontend/                 # React + Vite frontend application
-│   ├── src/                  # Components, Pages, API Client, Routes, Types
-│   └── Dockerfile
-├── data/                     # Local data storage (Ignored by Git)
-├── docs/                     # Architectural decisions, API examples, & evaluation plans
-├── docker-compose.yml        # Multi-container orchestration
-├── .env.example              # Environment configuration template
-└── README.md                 # Project documentation
+Rootlens-GP/
+├── .github/                      # GitHub Actions & PR template
+├── Backend/                      # FastAPI backend application & RCA engine
+├── Frontend/                     # React + Vite frontend application
+├── ui-design/                    # UI design kit & screen mockups
+├── data/                         # Local RCAEval RE2 datasets (gitignored) & download_data.py
+├── docs/
+│   ├── architecture/             # Architecture PDFs, diagrams & effort estimates
+│   ├── components/               # Component design specs (ingestion, preprocessing, templates)
+│   ├── papers/                   # Reference RCA research papers
+│   ├── plan/                     # Detailed project plans
+│   ├── proposals/                # Project proposal PDFs
+│   └── reports/                  # Consolidated evaluation reports & Master Summary PDF
+├── experiments/
+│   ├── aetherlog/                # AetherLog pilot report & metrics summary
+│   ├── feasibility_and_baselines/# Feasibility audit, baseline RCA scripts & outputs
+│   └── lats_rca/                 # Leak-free LATS-RCA logs-only evaluation harness & results
+├── external/
+│   ├── aetherlog/                # AetherLog reference codebase (adapted for RE2 pilot)
+│   └── lats-rca/                 # LATS-RCA reference codebase (untouched upstream)
+├── .env.example                  # Environment configuration template
+├── .gitignore
+├── CONTRIBUTING.md
+└── README.md
 ```
