@@ -1,0 +1,68 @@
+
+==========================================================================================
+LOGKG (LOCAL, LEAK-FREE, LOGS-ONLY) EVALUATION REPORT
+==========================================================================================
+model             : LogKG (FOLR/IDF-weighted 48-d SVD template embeddings + OPTICS + RandomForest)
+cv_protocol       : Per-system strict grouped CV (group = root__fault; zero repetition leakage)
+llm_calls / cost  : 0 calls / $0.00 (100% local) | OPTICS folds: 84/84
+native_fault_task : Accuracy=16.9%  Macro-F1=0.146  (n=243)
+
+OVERALL (n=243 full matched) : Top-1=23.0%  Top-3=63.0%  MRR=0.430  avg_sec=4.11
+OVERALL (n=18 LATS sample)  : Top-1=22.2%  Top-3=77.8%  MRR=0.488  avg_sec=3.96
+
+==========================================================================================
+1. BY SYSTEM (FULL n=243)
+==========================================================================================
+system  n top1_% top3_%   mrr avg_sec
+ re2ob 73   24.7   71.2 0.449    0.70
+ re2ss 90   16.7   57.8 0.352    8.96
+ re2tt 80   28.7   61.3 0.500    1.76
+
+==========================================================================================
+2. BY FEASIBILITY TIER (FULL n=243)
+==========================================================================================
+                        tier   n top1_% top3_%   mrr avg_sec
+    B_silent_nothing_flagged 164   25.6   66.5 0.454    4.08
+C_root_silent_others_flagged  53   18.9   62.3 0.406    4.54
+ D_root_flagged_among_others  20   15.0   30.0 0.272    3.91
+        E_root_flagged_alone   6   16.7   83.3 0.486    1.76
+
+==========================================================================================
+3. BY FAULT TYPE (FULL n=243)
+==========================================================================================
+ fault  n top1_% top3_%   mrr avg_sec
+   cpu 40   27.5   65.0 0.453    4.09
+ delay 39   20.5   61.5 0.390    4.27
+  disk 39   28.2   64.1 0.506    4.17
+  loss 43   20.9   44.2 0.376    4.10
+   mem 41   22.0   75.6 0.452    4.04
+socket 41   19.5   68.3 0.407    3.98
+
+==========================================================================================
+4. APPLES-TO-APPLES ON 18-CASE LATS-RCA SAMPLE (n=18)
+==========================================================================================
+system  n top1_% top3_%   mrr avg_sec
+ re2ob  6   50.0   83.3 0.667    0.58
+ re2ss  6   16.7   83.3 0.417    9.14
+ re2tt  6    0.0   66.7 0.381    2.15
+
+                        tier  n top1_% top3_%   mrr avg_sec
+    B_silent_nothing_flagged  5   20.0  100.0 0.533    4.03
+C_root_silent_others_flagged  6   16.7   83.3 0.514    3.90
+ D_root_flagged_among_others  5   40.0   40.0 0.440    4.86
+        E_root_flagged_alone  2    0.0  100.0 0.417    1.73
+
+==========================================================================================
+5. CROSS-EXPERIMENT COMPARISON (ALL LOGS-ONLY METHODS)
+==========================================================================================
+                   method scope top1_% top3_%   mrr
+                   random n=243    7.2   21.5 0.223
+       AetherLog (KG-RAG)  n=15    6.7   33.3 0.200
+          learned_lr_loso n=243   16.0   37.9 0.338
+      raw_nov (heuristic) n=243   21.8   38.5 0.365
+           LATS-RCA Clean  n=18   22.2   33.3 0.282
+            prior_rootset n=243   22.8   68.3 0.492
+    LogKG (local, sample)  n=18   22.2   77.8 0.488
+      LogKG (local, full) n=243   23.0   63.0 0.430
+            learned_gb_cv n=243   24.3   63.8 0.480
+oracle_best_of_heuristics n=243   41.7   74.4 0.579
