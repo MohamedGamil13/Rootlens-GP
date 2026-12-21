@@ -11,15 +11,18 @@
 # ==========================================
 # Large Datasets & Local Telemetry Files
 # ==========================================
-data/
-data/*
-!data/.gitkeep
+data/re2*/
+data/.cache/
+!data/download_data.py
+_staged_logs/
 *.parquet
 *.csv
 *.json
 *.jsonl
 *.zip
 *.tar.gz
+*.pkl
+*.npz
 
 # Ignore Hugging Face cache
 .cache/

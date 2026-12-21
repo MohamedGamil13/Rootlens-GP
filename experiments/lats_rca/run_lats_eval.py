@@ -22,8 +22,8 @@ from typing import Any
 
 import pandas as pd
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-LATS_REPO_ROOT = REPO_ROOT / "lats-rca-main" / "lats-rca-main"
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+LATS_REPO_ROOT = REPO_ROOT / "external" / "lats-rca"
 LATS_SRC = LATS_REPO_ROOT / "src"
 ROOT_ENV = REPO_ROOT / ".env"
 
