@@ -346,8 +346,12 @@ def preprocess_rcaeval(config_path: str):
     return train_records, test_records
 
 
-if __name__ == '__main__':
+def main():
     parser = argparse.ArgumentParser(description='Preprocess RCAEval RE2 logs for AetherLog')
     parser.add_argument('--config', default=os.path.join(BASE_DIR, 'configs', 'config.yaml'))
     args = parser.parse_args()
     preprocess_rcaeval(args.config)
+
+
+if __name__ == '__main__':
+    main()

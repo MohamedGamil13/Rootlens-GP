@@ -8,6 +8,7 @@ setup(
     author=' ',
     author_email=' ',
     url='https://github.com/ISSRE25-Submission-56/AetherLog',
+    license='MIT',
     packages=find_packages(),
     install_requires=[
         'tqdm',
@@ -27,13 +28,11 @@ setup(
     python_requires='>=3.7',
     entry_points={
         'console_scripts': [
-            'aetherlog-preprocess=scripts.preprocess:preprocess_logs',
+            'aetherlog-preprocess=scripts.preprocess:main',
+            'aetherlog-pilot=scripts.run_pilot:main',
             'aetherlog-buildkg=scripts.build_kg:main',
-            'aetherlog-align=scripts.entity_alignment:align_entities',
-            'aetherlog-rca=scripts.rca_pipeline:main',
+            'aetherlog-rca=scripts.rca_inference:main',
             'aetherlog-eval=scripts.evaluate:main',
-            'aetherlog-recall=scripts.recall_entity:main',
-            'aetherlog-prompt=scripts.rca_prompt:main'
         ]
     },
     include_package_data=True,
